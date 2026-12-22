@@ -16,18 +16,18 @@ export const XMAS_BALL_CARDS = Object.freeze({
   4: Object.freeze([4318]),
   5: Object.freeze([4324]),
 });
-export const XMAS_BALL_CARD_RATES = Object.freeze({ 3: .01, 4: .02, 5: .02 });
+export const XMAS_BALL_CARD_RATES = Object.freeze({ 3: 1, 4: 2, 5: 2 });
 
 export const COOKIE_FEAST = Object.freeze({ kills: 25, heal: .05 });
-export const MARIN_CHILL = Object.freeze({ chance: .05, seconds: 2 });
+export const MARIN_CHILL = Object.freeze({ chance: 1, seconds: 2 });
 export const GARM_BABY_BITE = .25;
 export const CRUISER_RANGED_DAMAGE = .08;
 export const PUMPKIN = Object.freeze({ crit: .03, radius: 90, cooldown: 3, delay: .12 });
-export const ICE_TITAN_GUARD = Object.freeze({ chance: .10, seconds: 2 });
+export const ICE_TITAN_GUARD = Object.freeze({ chance: 1, seconds: 2 });
 export const ANTONIO_GIFT = Object.freeze({ every: 20, heal: .05, distance: 70 });
-export const GOBLIN_SNOWBALL = Object.freeze({ chance: .05, seconds: 3 });
+export const GOBLIN_SNOWBALL = Object.freeze({ chance: 1, seconds: 3 });
 export const ORC_RAGE = Object.freeze({ reduction: .10, damage: .05 });
-export const STORM_GUST = Object.freeze({ damage: .10, chance: .03, radius: 140, power: 3, freeze: 2, cooldown: 8, delay: .1 });
+export const STORM_GUST = Object.freeze({ damage: .10, chance: 1, radius: 140, power: 3, freeze: 2, cooldown: 8, delay: .1 });
 export const GARM_HOWL = Object.freeze({ hp: .04, speed: .05, threshold: .30, radius: 300, freeze: 3, immune: 2, cooldown: 60 });
 
 // The two MVP cards count once per character, like Timeholder.
