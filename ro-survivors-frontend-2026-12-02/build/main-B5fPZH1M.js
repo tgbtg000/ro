@@ -41,6 +41,7 @@ import { usesSweptMovement, canPyramidMeleeHit, canPyramidStep, pyramidClearance
 import { capturePyramidCombat, restorePyramidCombat, capturePyramidModifiers, restorePyramidModifiers } from "../standalone-stage-state.js";
 import { equipmentBaseStats, offhandTypes as dI, ActiveWeapon, talentRowRequirement, playMonkFury, playVermilionBurst, isRangedPhysicalSkill } from "./soul_linker-JI7_ZzFw.js";
 import { advancedSkillsFor, advancedTalentIdsFor, isAdvancedSkill, registerAdvancedSkills, registerAdvancedTalents } from "../standalone-advanced-skills.js";
+import { canThirdJob, hasThirdJob, registerThirdJobSkills, registerThirdJobTalents, thirdJobFor, thirdSkillsFor, thirdSkillsPreview, thirdTalentIdsFor } from "../standalone-third-jobs.js";
 import { hasFalcon as hasFalcon$ } from "../standalone-falcon.js";
 import { castMarionetteOnDodge, MARIONETTE_MIRROR, decoyFor as mirrorDecoyFor$, decoyPayload as mirrorPayload$, syncRemoteDecoy as mirrorSync$ } from "../standalone-mirror-image.js";
 import { jobLevelCap as awakenJobCap$, awakenedLook as awakened$, awakenedRank as awakenRank$, applyAwakenedBody as awakenBody$, isAwakeningJob as awakeningJob$ } from "../standalone-awakening.js";
@@ -396,14 +397,14 @@ const my={head_top:"headTop",head_mid:"headMid",head_low:"headLow"};function iI(
     if(!(!k||x<=0||!i.includes(k.job))&&(k.learn&&n.push(k.learn),!!AE(k,c,u))){if(k.stat&&o.push(M=>k.stat(M,x)),(p=k.gearStat)!=null&&p.weapons.includes(c??"")&&o.push(M=>k.gearStat.stat(M,x)),k.mod)for(const M of[k.mod.skill,...k.mod.also??[]]){const E=e[M]??(e[M]=sc());for(const[$,C]of Object.entries(M===k.mod.skill&&k.mod.own?{...k.mod.per,...k.mod.own}:k.mod.per)){const L=E;$==="splashR"?L.splashR=Math.max(L.splashR,C):L[$]+=C*x}k.mod.hit&&rI(E.hit,k.mod.hit(x)),(t[M]??(t[M]=[])).push({name:k.name,text:k.desc(x)})}k.start&&s.push(k.start)}}const h=i.map(v=>cI[v]).find(Boolean);if(h&&!Xv.has(c??"")){const v=e[b=Nu]??(e[b]=sc());v.dmg+=Vo(a.pvpWeapon??Y5(a,"weapon"))?h.twoHand:h.oneHand,v.cd+=h.cd??0,v.reach+=h.reach??0}for(const{inst:v}of zo(a)){const x=kn(v);(x.atk||x.matk||x.def)&&o.push(k=>{k.atk+=x.atk,k.matk+=x.matk,k.def+=x.def});for(const k of Ri(v))o.push(M=>k.apply(M,1));for(const{skill:k,dmg:M}of ME(v.affixes,ed(v.refine)))(e[k]??(e[k]=sc())).dmg+=M,(t[k]??(t[k]=[])).push({name:ea(v),text:d("+{p}% de daño",{p:Math.round(M*100)})});for(const k of activeCardSlots(v,a)){const M=k?Zt[k]:void 0;if(M)for(const E of M.bonuses)o.push($=>E.apply($,1))}if(v.jewels){const k=[];applyEquippedJewels(v.jewels,Eh(v.itemId),a,e,k,t);for(const M of k)o.push(E=>M.apply(E,1))}}const m=Zn(a);if(m)for(const v of F5(m,a.pvpPets??Ln()))o.push(x=>v.apply(x,1));const f=zo(a).find(v=>v.slot==="weapon"),g=a.pvpWeapon?(a.pvpWeapon.id?{itemId:a.pvpWeapon.id,wtype:a.pvpWeapon.wtype}:null):f?{itemId:f.inst.itemId,wtype:f.def.wtype}:null;
   if (i.includes("acolyte")) o.push(stats=>applyRidewordBonus(stats,i));
   o.push(stats => applyKnightsCardStats(stats, a.stats));
-  const advancedCatalog = isStandaloneGame() ? advancedSkillsFor(a).map(skill=>skill.id) : [];
+  const advancedCatalog = isStandaloneGame() ? [...advancedSkillsFor(a), ...thirdSkillsFor(a)].map(skill=>skill.id) : [];
   // Selecting a specialization makes nodes available. Only invested nodes unlock cards.
   const advancedSkills = [...advancedTalents]
     .filter(talent => (a.talents[talent.id] ?? 0) > 0)
     .map(talent => talent.mod.skill);
   if (advancedCatalog.length) {
     n.push(...advancedSkills);
-    o.push(stats=>{ stats.ext.advancedJob = true; });
+    o.push(stats=>{ stats.ext.advancedJob = true; if (hasThirdJob(a)) stats.ext.thirdJob = true; });
   }
   return{applyStats:v=>o.forEach(x=>x(v)),mods:e,skillTalents:t,starts:s,learned:n,advancedSkills,advancedCatalog,missingWeapon:a.pvpWeapon?null:bb(a),weapon:g,shield:u,pet:m,petLook:m?oo(m,a.pvpPets??Ln()):null}}function Ao(character, item) {
   if (item.gender && item.gender !== character.look?.gender) return false;
@@ -506,6 +507,8 @@ function castleAwaitsPromotion(a,stage){return stage==="prt_castle"&&!a.promotio
 // them settles when their own ending finishes, not when the leader's does.
 function storyEndingInProgress(a){const t=a.story?.phase;return a.script?.story==="castle"&&(t==="highorc"||t==="end")}
 function standaloneSecondJobCharacter(a){if(!isStandaloneGame()||a.dev||!a.promotion||a.job===a.promotion||Ah(a.id))return a;const e=_e(a.promotion);if(e.id!==a.promotion||e.rank!==2||e.base!==a.job)return a;return{...a,standalonePromotion:a.standalonePromotion??{version:1,baseJob:a.job,baseJobLevel:a.jobLevel??1,baseJobExp:a.jobExp??0},job:e.id,jobLevel:1,jobExp:0}}function BI(a){const e={...a,job:a.job==="novice"?"swordsman":a.job,level:a.level??1,exp:a.exp??0,jobLevel:a.jobLevel??1,jobExp:a.jobExp??0,talents:RI(a.talents,a.job),stats:DI(a.stats),equipped:a.equipped??{}};HI(e);const t=e.look.cloth;t>=4&&t<17&&(e.look={...e.look,cloth:{4:1,5:2,6:3,7:1,8:2}[t]??0});const s=e.levelRules??1;if(s<2&&e.level>1){const n=e.exp/Zg(e.level,1);e.level=Math.min(kh,2*e.level-1),e.exp=n*Zg(e.level,2)}if(s<3&&(e.jobLevel=Math.max(1,Math.min(Wi(e),qL(e.level))),e.jobExp=0),s<4&&(e.exp=Math.floor(e.exp/Zg(e.level,Math.max(2,s))*Zr(e.level)),s===3&&(e.jobExp=Math.floor(e.jobExp/_L(e.jobLevel)*uk(e.jobLevel))),e.levelRules=4),(e.levelRules??1)<5){let n=e.jobExp;for(let o=1;o<e.jobLevel;o++)n+=uk(o);[e.jobLevel,e.jobExp]=Qu(1,0,n,level=>xh(level,e),Wi(e)),e.jobExp=Math.floor(e.jobExp),e.levelRules=5}return(IL(e.job,e.jobLevel,e.talents)||!RL(e.talents))&&(e.talents=PE(Object.entries(e.talents),e.job,e.jobLevel,Mv(e))),e.promotion&&!(isStandaloneGame()&&e.promotion===e.job&&(_e(e.job).rank??1)===2)&&!sr(e.job).some(n=>n.id===e.promotion)&&delete e.promotion,castleAwaitsPromotion(e,"prt_castle")&&e.stagesCleared?.includes("prt_castle")&&(e.stagesCleared=e.stagesCleared.filter(n=>n!=="prt_castle")),_r(e.level,e.stats)<0&&(e.stats=zi()),standaloneSecondJobCharacter(e)}function DI(a){const e=zi();for(const t of Object.keys(e)){const s=Math.floor(Number(a==null?void 0:a[t]));Number.isFinite(s)&&(e[t]=Math.max(el,Math.min(ul,s)))}return e}function rC(a){for(const e of zu[a.job]??zu[_e(a.job).base??""]??[]){const t=Ae[e];if(!t)continue;const s={...Lh(e,t.cardSlots),owner:a.id};a.inventory.push(s);const n=ua.find(o=>o.gear===t.slot&&!a.equipped[o.id]);n&&(a.equipped[n.id]=s.uid)}a.starterGiven=!0}function lC(a,e){var n;if(a.storyWeapon||(n=a.storyWeaponIds)!=null&&n.length)return[];const t=Ch(e),s=xn(e);return(qE[_e(a.job).base??a.job]??[]).map(o=>({id:o,quality:Fr,affixes:Sh(Fr,s,o,a.job),ilvl:t,tier:s}))}function Tw(a,e){(qE[_e(a.job).base??a.job]??[]).includes(e)&&(a.storyWeapon=!0,a.storyWeaponIds=[e])}function NI(a,e){const t=lC(a,e)[0];return t?(Tw(a,t.id),[t]):[]}function OI(a,e=!1,t=zi()){const s={id:"",job:a,inventory:[],equipped:{}};return e&&rC(s),{level:1,exp:0,jobLevel:1,jobExp:0,talents:{},stats:{...t},inventory:s.inventory,cards:{},equipped:s.equipped,starterGiven:e,levelRules:5}}function Aw(a,e){if(e&&!sr(a.job).some(t=>t.id===e))return!1;e?(a.promotion=e,Object.assign(a,standaloneSecondJobCharacter(a))):delete a.promotion;return io(a),!0}function Oc(a){const e=_e(a.job);if(!a.promotion)return e;const t=_e(a.promotion);return{...e,hp:t.hp,speed:t.speed}}function FI(a){return _e(a.promotion??a.job)}function Ju(a){
+  const third = hasThirdJob(a) && thirdJobFor(a);
+  if (third) return glastText(third.en, third.zh);
   const advanced = a.advancedJob && hasGlastAdvancement(a) && glastAdvancement(a);
   return advanced ? glastText(advanced.en, advanced.zh) : La(FI(a),a.look.gender);
 }function cC(a){return _e(a.job).mount==="peco"&&(a.talents[DL(a.job)]??0)>0}function Cn(a){const e=a.promotion??a.job;return cC(a)?`${e}_peco`:e}function characterSpriteLook(character, look = character.look) {
@@ -535,7 +538,7 @@ function canChooseSpecialization(character, branch) {
 }
 function activeAdvancedTalents(character, chosen = chosenSpecializations(character)) {
   // Keep already invested mastery IDs usable when old saves move into the three native branches.
-  return new Set(isStandaloneGame() ? (character.warTalentIds??advancedTalentIdsFor(character)).map(id=>It[id])
+  return new Set(isStandaloneGame() ? (character.warTalentIds??[...advancedTalentIdsFor(character), ...thirdTalentIdsFor(character)]).map(id=>It[id])
     .filter(talent=>talent&&(chosen.includes(talent.branch)||(character.talents[talent.id]??0)>0)) : []);
 }
 function HI(a) {
@@ -2285,6 +2288,24 @@ registerAdvancedSkills(we, ActiveWeapon, {
     }});
   },
 });
+registerThirdJobTalents(It, za, glastText);
+registerThirdJobSkills(we, ActiveWeapon, {
+  text: glastText, ring: Kn, random: ge,
+  sound: name => H.play(name, 0.35, 2),
+  decal(game, shape, color, seconds) {
+    if (!game.fxRoom()) return;
+    const tile = ei(game, shape);
+    tile.setTint((color >> 16) / 255, ((color >> 8) & 255) / 255, (color & 255) / 255);
+    tile.progress = 1; tile.alpha = 0.75;
+    let elapsed = 0;
+    game.addFx({ view: new be(), update(ms) {
+      elapsed += ms / 1000;
+      tile.alpha = 0.75 * Math.min(1, Math.max(0, seconds - elapsed) / 0.28);
+      if (elapsed < seconds) return false;
+      tile.dispose(); return true;
+    }});
+  },
+});
 const skillJewels = createSkillJewelCatalog({
   firstJobs: Gr, secondJobs: isStandaloneGame() ? za : [], talents: It, skills: we, jobLine: ao,
 });
@@ -2327,6 +2348,37 @@ async function enterGlastEpilogue(game, isDisposed) {
     clearTimeout(loading);
     if (W === game) ve("loading");
   }
+}
+const thirdJobPrompted = new Set();
+function pickThirdJob(character) {
+  const next = thirdJobFor(character);
+  if (!next) return Promise.resolve(null);
+  const icon = re.icons.get(`job_${character.job === "bard" && character.look.gender === "f" ? "dancer" : character.job}`) ?? "";
+  const skillNames = thirdSkillsPreview(next.id).map(skill=>we[skill.id].name);
+  return new Promise(resolve => ml({
+    title: glastText("Third job", "三轉"),
+    subtitle: glastText("Confirm your promotion", "確認轉職"),
+    hint: "",
+    cards: [{
+      icon, color: "#e8c87a", name: glastText(next.en, next.zh),
+      sub: Ju(character),
+      lines: [
+        glastText("Base HP after VIT +20% more. Attribute-derived ATK and MATK +10% more.", "基礎 HP 計入 VIT 後再 +20%，素質換算的 ATK／MATK 再 +10%。"),
+        glastText(`Six third-job skills, two per specialization, with matching talent nodes: ${skillNames.join(", ")}.`, `每條專精各兩招，共六招三轉技能，附天賦節點：${skillNames.join("、")}。`),
+      ],
+    }],
+    onPick: () => resolve(next.id),
+  }));
+}
+async function maybeOfferThirdJob(character, rerender) {
+  if (!character || !isStandaloneGame() || !canThirdJob(character)) return;
+  if (thirdJobPrompted.has(character.id)) return;
+  thirdJobPrompted.add(character.id);
+  const picked = await pickThirdJob(character);
+  if (!picked) return;
+  character.thirdJob = picked;
+  io(character);
+  rerender?.();
 }
 function pickGlastAdvancement(character, next) {
   const icon = re.icons.get(`job_${character.job === "bard" && character.look.gender === "f" ? "dancer" : character.job}`) ?? "";
@@ -3024,7 +3076,7 @@ As("opt-defaults").classList.toggle("hidden",!LA[ki].length),As("opt-install").c
     t = -1e9;
     Ve("shop-close").focus({preventScroll:true});
   };
-  const n=(p,b)=>{s=null,JI(p,b),e=b,o()},o=()=>{var E;const p=js(),b=new Map(p.map($=>[$.slot,$])),v=Ve("slots");v.innerHTML="";for(let $=0;$<bg;$++){const C=b.get($),L=document.createElement("div");if(L.className=`slot${C?"":" empty"}${$===e?" selected":""}${s?(C==null?void 0:C.id)===s?" moving":" drop":""}`,L.dataset.i=String($),tt||(L.draggable=!!C,C&&(L.ondragstart=T=>{var q;return(q=T.dataTransfer)==null?void 0:q.setData("text/x-ro-char",C.id)}),L.ondragover=T=>{var q;(q=T.dataTransfer)!=null&&q.types.includes("text/x-ro-char")&&T.preventDefault()},L.ondrop=T=>{var j;const q=(j=T.dataTransfer)==null?void 0:j.getData("text/x-ro-char");q&&(T.preventDefault(),n(q,$))}),C){const T=document.createElement("canvas");T.width=90,T.height=105,L.appendChild(T),L.insertAdjacentHTML("beforeend",`<div class="slot-name"></div><div class="slot-job">${Ju(C)}<br>Base Lv ${C.level} · Job Lv ${vg(C)}</div>`),L.querySelector(".slot-name").textContent=C.name,void renderCharacterSlot(T,$===e,re.entryMedia?.selection,Cn(C),characterSpriteLook(C),Qs(C),
+  const n=(p,b)=>{s=null,JI(p,b),e=b,o()},o=()=>{var E;const p=js(),b=new Map(p.map($=>[$.slot,$])),v=Ve("slots");{const eligible=p.find(c=>canThirdJob(c)); if (eligible) setTimeout(()=>void maybeOfferThirdJob(eligible,o),350);}v.innerHTML="";for(let $=0;$<bg;$++){const C=b.get($),L=document.createElement("div");if(L.className=`slot${C?"":" empty"}${$===e?" selected":""}${s?(C==null?void 0:C.id)===s?" moving":" drop":""}`,L.dataset.i=String($),tt||(L.draggable=!!C,C&&(L.ondragstart=T=>{var q;return(q=T.dataTransfer)==null?void 0:q.setData("text/x-ro-char",C.id)}),L.ondragover=T=>{var q;(q=T.dataTransfer)!=null&&q.types.includes("text/x-ro-char")&&T.preventDefault()},L.ondrop=T=>{var j;const q=(j=T.dataTransfer)==null?void 0:j.getData("text/x-ro-char");q&&(T.preventDefault(),n(q,$))}),C){const T=document.createElement("canvas");T.width=90,T.height=105,L.appendChild(T),L.insertAdjacentHTML("beforeend",`<div class="slot-name"></div><div class="slot-job">${Ju(C)}<br>Base Lv ${C.level} · Job Lv ${vg(C)}</div>`),L.querySelector(".slot-name").textContent=C.name,void renderCharacterSlot(T,$===e,re.entryMedia?.selection,Cn(C),characterSpriteLook(C),Qs(C),
   {compose:Ta,bounds:IE,draw:Ui,animate:E1})}else L.textContent=d("Slot vacío");L.onclick=()=>{if(s)return n(s,$);const T=performance.now(),q=e===$&&T-t<450;if(t=T,q)return void(C?c():u());e!==$&&(e=$,o())},v.appendChild(L)}const x=b.get(e),k=Ve("slot-info");if(s){const $=document.createElement("b");$.textContent=((E=p.find(C=>C.id===s))==null?void 0:E.name)??"",k.innerHTML=d("Elige el hueco nuevo de {who}. Si está ocupado, los dos personajes se cambian de sitio.",{who:$.outerHTML})}else if(x){const $=x.record,C=Math.floor(($.totalTime??0)/60),L=C>=60?d("{h} h {m} min",{h:Math.floor(C/60),m:C%60}):d("{m} min",{m:C});k.innerHTML=`<div class="grid">
         <div>${d("Nombre")}: <b class="n"></b></div><div>Job: <b>${Ju(x)}</b></div>
         <div>${d("Partidas")}: <b>${$.runs}</b> (${d("{n} victorias",{n:$.wins})})</div><div>${d("Nv récord en partida")}: <b>${$.bestLevel}</b></div>
