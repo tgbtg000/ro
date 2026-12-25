@@ -648,13 +648,14 @@ export const isAdvancedSkill = id => byId.has(id);
 export function skillCardDamageMultiplier(game, hit, secondJobSkills) {
   // Final hits (e.g. critical splash) already include the original hit's damage.
   if (!hit.src || hit.final) return 1;
+  const third = typeof hit.src === "string" && hit.src.startsWith("third_");
   const advanced = isAdvancedSkill(hit.src);
-  if (!advanced && !secondJobSkills.has(hit.src)) return 1;
+  if (!third && !advanced && !secondJobSkills.has(hit.src)) return 1;
 
   // Rank starts at 1. Each upgrade adds one rank, even past the skill level cap.
   const weapon = game.weapons.find(w => w.id === hit.src);
   const cards = Math.min(10, Math.max(0, (weapon?.rank ?? weapon?.level ?? 1) - 1));
-  return 1 + (advanced ? 0.50 : 0.25) * (0.2 + 0.08 * cards);
+  return 1 + (third ? 0.75 : advanced ? 0.50 : 0.25) * (0.2 + 0.08 * cards);
 }
 
 export function advancedSkillFor(character) {
