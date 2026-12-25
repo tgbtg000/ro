@@ -320,11 +320,11 @@ export function mayaPrizesHtml(text, thumbnail = url => url) {
         `Se ficar entre os 5 primeiros em pontos e lutar até a vitória, você ganha mais um equipamento ${gear} de qualidade Relíquia.`,
         `討伐時に参戦中で累積ポイント上位5位以内なら、${gear}のレリック装備を追加で1個獲得します。`)],
     [text("Último golpe", "Last hit", "最後一擊", "Último golpe", "とどめ"),
-      text(`Un premio extra: carta de Maya (10%) o una de las tres piezas ${gear} de calidad Reliquia (30% cada una).`,
-        `One extra reward. Maya Card has a 10% chance and each of the three ${gear} Relic items has a 30% chance.`,
-        `額外抽一份獎品，蟻后卡片 10%，三種 ${gear} 聖物裝備各 30%。`,
-        `Um prêmio extra: Carta Maya (10%) ou um dos três equipamentos ${gear} de qualidade Relíquia (30% cada).`,
-        `追加報酬はマヤーカードが10%、レリック品質の${gear}装備3種が各30%です。`)],
+      text(`Un premio extra: carta de Maya (50%) o una de las tres piezas ${gear} de calidad Reliquia (16.7% cada una).`,
+        `One extra reward. Maya Card has a 50% chance and each of the three ${gear} Relic items has a 16.7% chance.`,
+        `額外抽一份獎品，蟻后卡片 50%，三種 ${gear} 聖物裝備各 16.7%。`,
+        `Um prêmio extra: Carta Maya (50%) ou um dos três equipamentos ${gear} de qualidade Relíquia (16.7% cada).`,
+        `追加報酬はマヤーカードが50%、レリック品質の${gear}装備3種が各16.7%です。`)],
   ];
   return `<div class="wb-prizes"><ul>${icons}</ul><dl>${rows.map(([name, detail]) =>
     `<dt>${name}</dt><dd>${detail}</dd>`).join("")}</dl></div>`;

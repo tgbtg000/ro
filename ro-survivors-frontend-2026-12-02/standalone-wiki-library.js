@@ -206,8 +206,8 @@ export function createWikiLibrary(data) {
   appendGuide("run",()=>
     `<div data-wk-key="difficulty">` +
     article(t("出發前的難度設定","Difficulty settings"),
-      t(`一般遠征可選 ${data.speeds.join("／")} 倍速。一般難度的小怪與稀有怪基礎掉卡率為 0.1%，頭目為 1%。簡單模式下，小怪與稀有怪降至 0.05%，頭目不直接掉卡片，高品質裝備也較少。`,
-        `Normal expeditions offer ${data.speeds.join("/")}× speed. On Normal, base card rates are 0.1% for regular and rare monsters and 1% for bosses. Easy lowers these to 0.05% and zero respectively, and reduces high-quality gear.`),
+      t(`一般遠征可選 ${data.speeds.join("／")} 倍速。所有卡片基礎掉落率為 50%（小怪、稀有怪與頭目相同，簡單模式也相同），高品質裝備規則不變。`,
+        `Normal expeditions offer ${data.speeds.join("/")}× speed. Base card rates are 50% for regular monsters, rare monsters and bosses alike, on Easy as well; high-quality gear rules are unchanged.`),
       t(`T${data.challengeTier} 起的一般遠征可額外勾選挑戰。關卡圖鑑依序列出勾選 1 到 ${data.challenges.length} 項所需的 GS。組隊看全隊最低 GS。每項讓傳說機率多 ${percent(data.legendaryBonus)}，全選才有機會掉聖物。`,
         `From T${data.challengeTier}, normal expeditions offer extra challenges. The atlas shows GS for 1 to ${data.challenges.length} choices. The lowest party GS counts. Each adds ${percent(data.legendaryBonus)} to the Legendary multiplier. Enable all for a chance at Relics.`),
       ...data.challenges.map(rule=>`<b>${rule.name}</b> · ${rule.desc}`)) +

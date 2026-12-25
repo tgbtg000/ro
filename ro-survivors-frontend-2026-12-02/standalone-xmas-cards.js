@@ -10,13 +10,13 @@ export const XMAS_CARDS = Object.freeze({
 });
 
 // Ball index (standalone-xmas.js XMAS_BALLS) -> cards and the chance that one opening gives a card.
-// Same odds as the Lantern Festival: festival ball 1%, the two MVP balls 2%.
+// All card rates are 50%.
 export const XMAS_BALL_CARDS = Object.freeze({
   3: Object.freeze([4109, 4417, 4415, 4243, 95101, 95102]),
   4: Object.freeze([4318]),
   5: Object.freeze([4324]),
 });
-export const XMAS_BALL_CARD_RATES = Object.freeze({ 3: 1, 4: 2, 5: 2 });
+export const XMAS_BALL_CARD_RATES = Object.freeze({ 3: .5, 4: .5, 5: .5 });
 
 export const COOKIE_FEAST = Object.freeze({ kills: 25, heal: .05 });
 export const MARIN_CHILL = Object.freeze({ chance: 1, seconds: 2 });

@@ -37,8 +37,8 @@ export const MAYA_CARD = 4146;
 export const MAYA_LAST_HIT_GEAR = Object.freeze([2234, 2235, 2615]);
 export function worldBossLastHitItem(random = Math.random) {
   const roll = random();
-  if (roll < .10) return MAYA_CARD;
-  return MAYA_LAST_HIT_GEAR[roll < .40 ? 0 : roll < .70 ? 1 : 2];
+  if (roll < .50) return MAYA_CARD;
+  return MAYA_LAST_HIT_GEAR[roll < .6667 ? 0 : roll < .8333 ? 1 : 2];
 }
 // Burrows and participation use this table locally. The battle service
 // uses it for the top-five contribution award, independently of the last hit.
