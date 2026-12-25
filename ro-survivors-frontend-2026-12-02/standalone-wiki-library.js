@@ -166,6 +166,7 @@ export function createWikiLibrary(data) {
       aliceNote + " " + wikiLink("pets",t("愛麗絲進化","Evolving Alice"),"alice-guide"),
     louyang:t("向節慶主持人出發。擊敗白素貞後有機會遇到稀有頭目。","Depart with the Festival Host. A rare boss can appear after White Lady."),
     xmas:t("向聖誕老人出發。冰面會滑行，雪盲時靠近亮著的聖誕樹或花圈。","Depart with Santa. Watch for slippery ice. Approach lit trees or wreaths to clear snow blindness."),
+    sphinx:t("第三章第一關。阿努比斯 5 分、米洛斯 9 分、法老王 14 分出場。","Chapter 3 begins. Anubis at 5:00, Minorous at 9:00, Pharaoh at 14:00."),
   };
   function mapCard(s,indexing) {
     const supportsParty = PARTY_STAGES.includes(s.id), supportsQuick = QUICK_PARTY_STAGES.includes(s.id);

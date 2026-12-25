@@ -13334,6 +13334,30 @@
         "Aliza evolves from Alice at the Pet Keeper.",
         "Type: Monster Egg"
       ]
+    },
+    "95121": {
+      "name": "Staff of Pharaoh",
+      "image": "items/1648.png"
+    },
+    "95122": {
+      "name": "Guardian Shield",
+      "image": "items/2114.png"
+    },
+    "95123": {
+      "name": "Nile Robe",
+      "image": "items/2329.png"
+    },
+    "95124": {
+      "name": "Desert Cloak",
+      "image": "items/2509.png"
+    },
+    "95125": {
+      "name": "Desert Boots",
+      "image": "items/2411.png"
+    },
+    "95126": {
+      "name": "Eye of Horus",
+      "image": "items/2615.png"
     }
   },
   "cards": {
@@ -15321,6 +15345,86 @@
         "_______________________",
         "Type: Card",
         "Compound on: Headgear",
+        "Weight: 1"
+      ]
+    },
+    "95111": {
+      "name": "Zerom Card",
+      "image": "cards/4626.png",
+      "description": [
+        "Zerom Card",
+        "_______________________",
+        "Type: Card",
+        "Weight: 1"
+      ]
+    },
+    "95112": {
+      "name": "Requiem Card",
+      "image": "cards/4299.png",
+      "description": [
+        "Requiem Card",
+        "_______________________",
+        "Type: Card",
+        "Weight: 1"
+      ]
+    },
+    "95113": {
+      "name": "Matyr Card",
+      "image": "cards/4244.png",
+      "description": [
+        "Matyr Card",
+        "_______________________",
+        "Type: Card",
+        "Weight: 1"
+      ]
+    },
+    "95114": {
+      "name": "Mimic Card",
+      "image": "cards/4313.png",
+      "description": [
+        "Mimic Card",
+        "_______________________",
+        "Type: Card",
+        "Weight: 1"
+      ]
+    },
+    "95115": {
+      "name": "Pasana Card",
+      "image": "cards/4185.png",
+      "description": [
+        "Pasana Card",
+        "_______________________",
+        "Type: Card",
+        "Weight: 1"
+      ]
+    },
+    "95116": {
+      "name": "Minorous Card",
+      "image": "cards/4229.png",
+      "description": [
+        "Minorous Card",
+        "_______________________",
+        "Type: Card",
+        "Weight: 1"
+      ]
+    },
+    "95117": {
+      "name": "Anubis Card",
+      "image": "cards/4251.png",
+      "description": [
+        "Anubis Card",
+        "_______________________",
+        "Type: Card",
+        "Weight: 1"
+      ]
+    },
+    "95118": {
+      "name": "Pharaoh Card",
+      "image": "cards/4625.png",
+      "description": [
+        "Pharaoh Card",
+        "_______________________",
+        "Type: Card",
         "Weight: 1"
       ]
     }
