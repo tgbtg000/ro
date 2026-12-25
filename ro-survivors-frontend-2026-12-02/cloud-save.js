@@ -8,6 +8,25 @@ import {saveKey, selectSaveSlot} from "./save-slots.js";
 import {progressStorage} from "./save-storage.js";
 
 const minPasswordLength = 8;
+// LO server: players register with an account name, not an email address.
+// The name maps to an internal address for Supabase Auth; mail is never sent
+// (email confirmation is disabled on the project). example.com is a reserved
+// domain that passes address-format validation without receiving mail.
+// Accounts created earlier with a real email can still sign in with it.
+const usernameDomain = "@lo-server.example.com";
+const usernamePattern = /^[a-z0-9_]{3,20}$/;
+function isUsernameAccount(email) {
+  return typeof email === "string" && email.toLowerCase().endsWith(usernameDomain);
+}
+function displayAccount(email) {
+  return isUsernameAccount(email) ? email.slice(0, -usernameDomain.length) : email;
+}
+// Returns the internal email, or undefined when the account name is invalid.
+function accountToEmail(input) {
+  const value = String(input ?? "").trim().toLowerCase();
+  if (value.includes("@")) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? value : undefined;
+  return usernamePattern.test(value) ? value + usernameDomain : undefined;
+}
 // Suggestions are local and optional. Never silently change the recipient.
 const domainHints = new Map([
   ["gmail.com", ["gmail.ccom", "gmail.con", "gmail.co", "gmail.cm", "gmail.om", "gmail.com.tw",
@@ -72,7 +91,9 @@ const copy = {
   register: ["Crear cuenta", "Create account", "註冊帳號", "Criar conta", "新規登録"],
   registerCode: ["Confirmar registro", "Confirm registration", "驗證並註冊", "Confirmar cadastro", "登録を確認"],
   registerSent: ["Busca el código de registro en {email}.", "Check {email} for your registration code.", "請至 {email} 收取註冊驗證碼。", "Confira o código de cadastro em {email}.", "{email} に届いた登録用確認コードを入力してください。"],
-  alreadyRegistered: ["Este correo ya está registrado. Inicia sesión o elige «Olvidé mi contraseña».", "This email is already registered. Sign in or select “Forgot password”.", "此信箱已註冊，請登入或使用「忘記密碼」。", "Este e-mail já está cadastrado. Entre ou selecione “Esqueci minha senha”.", "登録済みのメールアドレスです。ログインするか「パスワードを忘れた場合」を選んでください。"],
+  alreadyRegistered: ["Esta cuenta ya está registrada. Inicia sesión.", "This account name is already registered. Sign in instead.", "這個帳號已被註冊，請直接登入。", "Esta conta já está registrada. Faça login.", "このアカウント名は登録済みです。ログインしてください。"],
+  usernameRule: ["Cuenta: 3–20 letras a–z, números o guiones bajos. Sin correo. Guarda tu contraseña: no se puede recuperar por correo.", "Account: 3–20 letters a–z, digits or underscores. No email needed. Keep your password safe: it cannot be recovered by email.", "帳號：3–20 個英文字母、數字或底線，不用信箱。請記好密碼，忘記了無法用信箱找回。", "Conta: 3–20 letras a–z, dígitos ou sublinhados. Sem e-mail. Guarde sua senha: não há recuperação por e-mail.", "アカウント：英小文字・数字・アンダースコア3〜20文字。メール不要。パスワードはメールで復旧できないため大切に保管してください。"],
+  invalidUsername: ["La cuenta debe tener 3–20 letras a–z, números o guiones bajos.", "Account name must be 3–20 letters a–z, digits or underscores.", "帳號格式不對：請用 3–20 個英文字母、數字或底線。", "A conta deve ter 3–20 letras a–z, dígitos ou sublinhados.", "アカウント名は英小文字・数字・アンダースコア3〜20文字にしてください。"],
   resend: ["Reenviar código", "Resend code", "重新寄送", "Reenviar código", "コードを再送"],
   resendWait: ["Reenviar en {seconds} s", "Resend in {seconds}s", "重新寄送（{seconds} 秒）", "Reenviar em {seconds} s", "再送まであと{seconds}秒"],
   enterCode: ["Ingresar código", "Enter code", "輸入驗證碼", "Inserir código", "コードを入力"],
@@ -81,7 +102,7 @@ const copy = {
   close: ["Cerrar", "Close", "關閉", "Fechar", "閉じる"],
   friends: ["Amigos", "Friends", "好友", "Amigos", "フレンド"],
   cancel: ["Cancelar", "Cancel", "取消", "Cancelar", "キャンセル"],
-  email: ["Correo electrónico", "Email", "電子郵件", "E-mail", "メールアドレス"],
+  email: ["Cuenta", "Account", "帳號", "Conta", "アカウント"],
   code: ["Código de verificación", "Verification code", "驗證碼", "Código de verificação", "確認コード"],
   send: ["Enviar código", "Send code", "寄送驗證碼", "Enviar código", "コードを送信"],
   signIn: ["Entrar", "Sign in", "登入", "Entrar", "ログイン"],
@@ -109,7 +130,7 @@ const copy = {
   passwordExpired: ["Verifica tu correo de nuevo.", "Verify your email again.", "請重新驗證信箱。", "Verifique seu e-mail novamente.", "メールアドレスをもう一度確認してください。"],
   passwordSaved: ["Contraseña guardada.", "Password saved.", "密碼已儲存。", "Senha salva.", "パスワードを保存しました。"],
   passwordSaveError: ["No se pudo guardar la contraseña.", "Could not save the password.", "無法儲存密碼。", "Falha ao salvar a senha.", "パスワードを保存できませんでした。"],
-  passwordLoginError: ["Revisa tu correo y contraseña.", "Check your email and password.", "請檢查電子郵件和密碼。", "Confira o e-mail e a senha.", "メールアドレスとパスワードを確認してください。"],
+  passwordLoginError: ["Cuenta o contraseña incorrecta.", "Incorrect account name or password.", "帳號或密碼錯誤，請再試一次。", "Conta ou senha incorreta.", "アカウント名またはパスワードが違います。"],
   passwordReset: ["Contraseña actualizada. Inicia sesión con tu nueva contraseña.", "Password updated. Sign in with your new password.", "密碼已更新，請使用新密碼登入。", "Senha atualizada. Entre com a nova senha.", "パスワードを更新しました。新しいパスワードでログインしてください。"],
   playerId: ["ID de jugador", "Player ID", "玩家 ID", "ID de jogador", "プレイヤーID"],
   playerIdentity: ["ID de jugador · {handle}", "Player ID · {handle}", "玩家 ID · {handle}", "ID de jogador · {handle}", "プレイヤーID · {handle}"],
@@ -421,7 +442,7 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
   }
 
   function accountName() {
-    return config.delegated ? playerId || "RO · " + user.id.slice(0, 8) : user.email;
+    return config.delegated ? playerId || "RO · " + user.id.slice(0, 8) : displayAccount(user.email);
   }
 
   function renderProfileName() {
@@ -542,7 +563,7 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
   function resetAddress() {
     address = "";
     if (accountView === "password") {
-      try { address = localStorage.getItem(rememberedEmailKey) ?? ""; }
+      try { address = displayAccount(localStorage.getItem(rememberedEmailKey) ?? ""); }
       catch { /* The login form also works without persistent storage. */ }
     }
     rememberAccount = Boolean(address);
@@ -598,7 +619,7 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
       for (const input of content.querySelectorAll('input[type="password"], input[name="code"]')) {
         fields.set(input.name, input.value);
       }
-      const email = content.querySelector('input[type="email"]:not([hidden])');
+      const email = content.querySelector('input[name="email"]:not([hidden])');
       tabDrafts.set(splashTab, {flow: activeFlow, accountView, pendingEmail,
         address: email?.value ?? address, rememberAccount, notice, recovery, fields});
       // Transfer ownership of the isolated recovery client to the paused tab.
@@ -727,46 +748,12 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
   }
 
   function emailField(form) {
-    const input = field(form, "email", {type: "email", autocomplete: "username"});
+    const input = field(form, "email", {type: "text", autocomplete: "username",
+      autocapitalize: "none", maxlength: "64"});
     input.value = address;
-    if (accountView === "register" || accountView === "resetPassword") {
-      const hint = document.createElement("div");
-      hint.className = "cloud-domain-hint";
-      hint.setAttribute("aria-live", "polite");
-      form.append(hint);
-      let accepted;
-      function suggest() {
-        const value = input.value.trim();
-        const domain = domainHints.get(value.split("@")[1]?.toLowerCase());
-        hint.replaceChildren();
-        hint.hidden = busy || !domain || value === accepted || !input.validity.valid;
-        if (hint.hidden) return;
-        paragraph("checkDomain", {}, hint);
-        const change = action("useDomain", () => {
-          input.value = value.slice(0, value.indexOf("@") + 1) + domain;
-          input.dispatchEvent(new Event("input", {bubbles: true}));
-          input.focus();
-        }, {parent: hint});
-        change.textContent = label("useDomain", {domain});
-        action("keepAddress", () => {
-          accepted = value;
-          suggest();
-          input.focus();
-        }, {parent: hint});
-      }
-      input.addEventListener("input", () => { accepted = undefined; suggest(); });
-      form.addEventListener("submit", event => {
-        suggest();
-        if (hint.hidden) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        hint.querySelector("button").focus();
-      }, true);
-      suggest();
-    }
     input.oninput = () => {
       address = input.value;
-      if (["alreadyRegistered", "invalidDomain", "domainBusy", "mailHourly", "mailDaily", "rateLimit"].includes(notice?.key)) {
+      if (["alreadyRegistered", "invalidUsername"].includes(notice?.key)) {
         notice = undefined;
         status.textContent = "";
         status.classList.remove("cloud-registered");
@@ -790,12 +777,7 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
     };
     remember.append(checkbox, label("rememberAccount"));
 
-    const forgot = document.createElement("button");
-    forgot.type = "button";
-    forgot.disabled = busy;
-    forgot.textContent = label("forgotPassword");
-    forgot.onclick = () => showAccountView("resetPassword");
-    options.append(remember, forgot);
+    options.append(remember);
     form.append(options);
   }
 
@@ -883,8 +865,12 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
 
   function renderLogin() {
     if (accountView === "password") {
-      const form = formFor("cloud-save-login", data => run(() =>
-        loginWithPassword(data.get("email").trim(), data.get("password"), data.has("rememberAccount")), "passwordLoginError"));
+      paragraph("usernameRule");
+      const form = formFor("cloud-save-login", data => {
+        const email = accountToEmail(data.get("email"));
+        if (!email) { result("invalidUsername", true); render(); return; }
+        void run(() => loginWithPassword(email, data.get("password"), data.has("rememberAccount")), "passwordLoginError");
+      });
       emailField(form);
       field(form, "password", {type: "password", autocomplete: "current-password"});
       loginOptions(form);
@@ -947,15 +933,46 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
   }
 
   function renderRegistration() {
+    paragraph("usernameRule");
     paragraph("passwordRule");
     const form = formFor("cloud-save-registration", data => {
+      const email = accountToEmail(data.get("email"));
+      if (!email || data.get("email").includes("@")) {
+        result("invalidUsername", true); render(); return;
+      }
       const password = newPassword(data);
-      if (password) void run(() => sendCode(false, password), "registerError");
+      if (password) void run(() => registerWithPassword(email, password), "registerError");
     });
     emailField(form);
     newPasswordFields(form);
     if (dialog.open) action("backToLogin", () => showAccountView("password"));
-    mailAction("register", form);
+    action("register", null, {primary: true, form});
+  }
+
+  async function registerWithPassword(email, password) {
+    setGuestMode(false);
+    const generation = accountGeneration;
+    const captcha = await captchaToken("signup");
+    const {data, error} = await client.auth.signUp({email, password,
+      options: {captchaToken: captcha}});
+    const duplicate = error?.code === "user_already_exists" || error?.code === "email_exists" ||
+      (!error && !data?.session && Array.isArray(data?.user?.identities) &&
+        data.user.identities.length === 0);
+    if (duplicate) { showRegistered(email); return; }
+    if (error) throw error;
+    let session = data?.session;
+    if (!session?.user) {
+      // Confirmation is disabled on this project, so sign-in should work
+      // immediately; this also covers a just-created account.
+      session = check(await client.auth.signInWithPassword({email, password})).session;
+    }
+    if (!session?.user) throw new Error("Missing session");
+    if (guestMode) return;
+    rememberEmail(displayAccount(email));
+    setUser(session.user);
+    address = "";
+    await onSignedIn();
+    finishSplashSignIn(generation);
   }
 
   function hasPasswordProof() {
@@ -970,10 +987,10 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
       if (password) void run(() => savePassword(password), "passwordSaveError");
     });
     const username = document.createElement("input");
-    username.type = "email";
+    username.type = "text";
     username.autocomplete = "username";
     username.name = "email";
-    username.value = recovery?.email ?? user.email;
+    username.value = displayAccount(recovery?.email ?? user.email);
     username.hidden = true;
     form.append(username);
     newPasswordFields(form);
@@ -1001,7 +1018,7 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
     if (playerId) paragraph("playerIdentity", {handle: playerId});
     const accountActions = document.createElement("div");
     accountActions.className = "cloud-account-actions";
-    if (!config.delegated) action("passwordSettings", () => showAccountView(hasPasswordProof() ? "setPassword" : "verifyPassword"), {parent: accountActions});
+    if (!config.delegated) action("passwordSettings", () => showAccountView(hasPasswordProof() || isUsernameAccount(user.email) ? "setPassword" : "verifyPassword"), {parent: accountActions});
     if (playerId === null) action("choosePlayerId", () => showAccountView("playerId"), {parent: accountActions});
     if (playerId === undefined) action("reloadPlayerId", () => run(loadPlayerId, "playerIdError"), {parent: accountActions});
     if (friends) action("friends", () => { dialog.close(); friends.open(); }, {parent: accountActions});
@@ -1325,7 +1342,7 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
     const {session} = check(await client.auth.signInWithPassword({email, password}));
     if (!session?.user) throw new Error("Missing session");
     if (guestMode) return;
-    if (remember) rememberEmail(session.user.email ?? email);
+    if (remember) rememberEmail(displayAccount(session.user.email ?? email));
     setUser(session.user);
     address = "";
     await onSignedIn();
@@ -1336,8 +1353,8 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
     clearTabDrafts();
     if (dialog.open) showAccountView("password");
     else selectSplashTab("login");
-    if (address.toLowerCase() !== email.toLowerCase()) rememberAccount = false;
-    address = email;
+    if (address.toLowerCase() !== displayAccount(email).toLowerCase()) rememberAccount = false;
+    address = displayAccount(email);
     pendingEmail = undefined;
     result("alreadyRegistered", true);
   }
@@ -1495,7 +1512,7 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
       result("passwordReset");
       return;
     }
-    if (!hasPasswordProof()) {
+    if (!hasPasswordProof() && !isUsernameAccount(user?.email)) {
       accountView = "verifyPassword";
       result("passwordExpired", true);
       return;
