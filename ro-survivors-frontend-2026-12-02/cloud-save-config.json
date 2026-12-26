@@ -12,10 +12,10 @@
   "resetEmailRedirectTo": "https://tgbtg000.github.io/ro/",
   "resetEmailSubject": "LO 伺服器重設密碼驗證碼",
   "turnstileSiteKey": "",
-  "friendsEnabled": true,
+  "friendsEnabled": false,
   "townFriendsEnabled": false,
   "guildsEnabled": false,
-  "saveProtection": true,
-  "confirmedImports": true,
-  "liveHandoff": true
+  "saveProtection": false,
+  "confirmedImports": false,
+  "liveHandoff": false
 }

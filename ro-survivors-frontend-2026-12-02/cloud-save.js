@@ -363,9 +363,10 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
     retry: () => run(() => synchronize(true)),
     exit: () => run(signOut),
   }) : null;
+  // LO server: a cloud outage must not lock players out of their local save.
   canContinueCloudPlay = () => !user || (navigator.onLine &&
     (!play || (play.valid() && !play.blocked() && !play.transferring())) &&
-    (!syncState || syncState.key === "synced" || syncState.key === "syncBusy"));
+    (!syncState || ["synced", "syncBusy", "connection", "syncOffline"].includes(syncState.key)));
   playerMailbox = () => {
     if (!user || guestMode || !play) return null;
     // A fork cannot read or send private messages through the login bridge.
@@ -693,7 +694,7 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
     return user && !busy && !dialog.open && splashTab !== "guest" &&
       !splash.matches(".hidden, .menu, .leaving") &&
       (!play || (play.valid() && !play.blocked() && !play.transferring())) &&
-      (!syncState || syncState.key === "synced");
+      (!syncState || ["synced", "connection", "syncOffline"].includes(syncState.key));
   }
 
   // Use the existing title actions so character selection keeps the intended destination.
