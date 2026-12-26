@@ -16,7 +16,7 @@ export const XMAS_BALL_CARDS = Object.freeze({
   4: Object.freeze([4318]),
   5: Object.freeze([4324]),
 });
-export const XMAS_BALL_CARD_RATES = Object.freeze({ 3: .1, 4: .05, 5: .05 });
+export const XMAS_BALL_CARD_RATES = Object.freeze({ 3: .5, 4: .5, 5: .5 });
 
 export const COOKIE_FEAST = Object.freeze({ kills: 25, heal: .05 });
 export const MARIN_CHILL = Object.freeze({ chance: 1, seconds: 2 });
