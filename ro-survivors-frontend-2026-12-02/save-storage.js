@@ -29,7 +29,7 @@ function openDatabase() {
       clearTimeout(timer);
       reject(new Error("Cannot open local progress"));
     };
-    const timer = setTimeout(fail, 10000);
+    const timer = setTimeout(fail, 6000);
     request.onblocked = request.onerror = fail;
     request.onupgradeneeded = () => request.result.createObjectStore(storeName);
     request.onsuccess = () => {
@@ -111,8 +111,8 @@ function warning(blocked) {
   notice.setAttribute("role", "alert");
   notice.style.cssText = "position:fixed;inset:0 0 auto;z-index:2147483647;padding:18px;background:#802419;color:white;text-align:center;font:16px/1.5 sans-serif";
   if (blocked) {
-    notice.textContent = zh ? "無法讀取本機存檔，已暫停載入。請確認網站儲存權限與剩餘空間後再試。 "
-      : "Cannot read local progress. Check site storage permissions and free space before retrying. ";
+    notice.textContent = zh ? "無法讀取本機存檔，已暫停載入。請先關閉其他遊戲分頁，確認網站儲存權限與剩餘空間後再試。 "
+      : "Cannot read local progress. Close other game tabs, check site storage permissions and free space before retrying. ";
     const retry = document.createElement("button");
     retry.textContent = zh ? "重試" : "Retry";
     retry.onclick = () => location.reload();
@@ -255,7 +255,14 @@ async function initialize() {
   try {
     const storage = localStorage;
     if (!globalThis.indexedDB && !storage.getItem(migrated)) return storage;
-    db = await openDatabase();
+    // Another tab may briefly hold the database; retry before blocking login.
+    for (let attempt = 0; ; attempt++) {
+      try { db = await openDatabase(); break; }
+      catch (error) {
+        if (attempt >= 2) throw error;
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      }
+    }
     // An interrupted browser session can leave a transaction stalled.
     timer = setTimeout(() => { notice = warning(true); }, 15000);
     const progress = new ProgressStorage(db, await loadProgress(db, storage));

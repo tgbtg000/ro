@@ -139,14 +139,46 @@
     if (section) section.setAttribute('aria-busy', 'false');
   }
 
-  // 載入按鈕保底：25 秒還沒載入完成，改成可點的重新整理，不讓玩家卡在 Cargando。
-  function playWatchdog() {
+  // 載入保底：登入表單/選角一直沒出現（舊快取混版或更新卡住）時，
+  // 自動清除 Service Worker 快取重新整理一次（不動存檔），不讓玩家卡在登入畫面。
+  function loginReady() {
+    var visible = function (el) {
+      return !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+    };
+    if (visible(doc.querySelector('input[type="password"]'))) return true;
+    if (visible(doc.getElementById('btn-create'))) return true;
     var btn = doc.getElementById('sp-play');
-    if (!btn || !btn.disabled) return;
-    var label = btn.querySelector('span');
-    if (label) label.textContent = wantZh ? '載入逾時，點此重新整理' : 'Loading timed out, tap to reload';
+    return !!(btn && !btn.disabled);
+  }
+  function clearCacheReload() {
+    var jobs = [];
+    try {
+      if ('serviceWorker' in navigator) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+        return Promise.all(rs.map(function (r) { return r.unregister().catch(function () {}); }));
+      }).catch(function () {}));
+      if ('caches' in window) jobs.push(caches.keys().then(function (keys) {
+        return Promise.all(keys.filter(function (k) { return k.indexOf('ro-') === 0; }).map(function (k) { return caches.delete(k).catch(function () {}); }));
+      }).catch(function () {}));
+    } catch (e) { /* ignore */ }
+    Promise.race([Promise.all(jobs), new Promise(function (r) { setTimeout(r, 3000); })])
+      .then(function () { location.reload(); });
+  }
+  function playWatchdog() {
+    if (loginReady()) return;
+    var btn = doc.getElementById('sp-play');
+    var label = btn && btn.querySelector('span');
+    var last = 0;
+    try { last = Number(sessionStorage.getItem('lo:login-repair')) || 0; } catch (e) { /* ignore */ }
+    if (Date.now() - last > 300000) {
+      try { sessionStorage.setItem('lo:login-repair', String(Date.now())); } catch (e) { /* ignore */ }
+      if (label) label.textContent = wantZh ? '載入卡住，清除快取重新整理中…' : 'Stuck loading, clearing cache…';
+      clearCacheReload();
+      return;
+    }
+    if (!btn) return;
+    if (label) label.textContent = wantZh ? '載入逾時，點此清除快取重新整理' : 'Loading timed out, tap to clear cache and reload';
     btn.disabled = false;
-    btn.addEventListener('click', function () { location.reload(); }, { once: true });
+    btn.addEventListener('click', clearCacheReload, { once: true });
   }
 
   function init() {
@@ -156,7 +188,7 @@
     // 遊戲切換語言時會重寫標題文字，定期把伺服器品牌套回去。
     setInterval(function () { applyBranding(); localizeStatic(); }, 1500);
     setTimeout(todayFallback, 8000);
-    setTimeout(playWatchdog, 25000);
+    setTimeout(playWatchdog, 15000);
   }
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);
