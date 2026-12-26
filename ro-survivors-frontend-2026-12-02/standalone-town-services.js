@@ -32,10 +32,11 @@ export const TOWN_PLAZA_LAYOUT = Object.freeze({
   postman: { x: 10, y: 1.5, dir: 3 },
   // LO additions, spread out: synth/recycle extend the west/east arcs
   // outward on the presets/vendor row, mailbox mirrors the postman.
-  cardsynth: { x: -13, y: -4, dir: 6 },
-  cardrecycle: { x: 13, y: -4, dir: 2 },
-  lomailbox: { x: -10, y: 1.5, dir: 5 },
-  kafrastaff: { x: 13, y: 1.5, dir: 2 },
+  cardsynth: { x: -13, y: -4, dir: 0 },
+  cardrecycle: { x: 13, y: -4, dir: 0 },
+  lomailbox: { x: -10, y: 1.5, dir: 0 },
+  kafrastaff: { x: 13, y: 1.5, dir: 0 },
+  mountmanager: { x: -10, y: 6, dir: 0 },
 });
 export const TOWN_SERVICE_LAYOUT = Object.freeze(Object.fromEntries(
   Object.entries(TOWN_PLAZA_LAYOUT).filter(([id]) => id !== "captain")));
