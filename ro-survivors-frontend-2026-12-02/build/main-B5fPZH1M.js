@@ -52,7 +52,7 @@ import { usesSweptMovement, canPyramidMeleeHit, canPyramidStep, pyramidClearance
 import { capturePyramidCombat, restorePyramidCombat, capturePyramidModifiers, restorePyramidModifiers } from "../standalone-stage-state.js";
 import { equipmentBaseStats, offhandTypes as dI, ActiveWeapon, talentRowRequirement, playMonkFury, playVermilionBurst, isRangedPhysicalSkill } from "./soul_linker-JI7_ZzFw.js";
 import { advancedSkillsFor, advancedTalentIdsFor, isAdvancedSkill, registerAdvancedSkills, registerAdvancedTalents } from "../standalone-advanced-skills.js";
-import { THIRD_JOBS, canThirdJob, hasThirdJob, registerThirdJobSkills, registerThirdJobTalents, thirdBranchOf, thirdBranchesFor, thirdJobFor, thirdSkillsFor, thirdSkillsPreview, thirdTalentIdsFor, THIRD_PASSIVES } from "../standalone-third-jobs.js";
+import { THIRD_JOBS, canThirdJob, hasThirdJob, registerThirdJobSkills, registerThirdJobTalents, thirdBranchOf, thirdBranchesFor, thirdJobFor, thirdSkillsFor, thirdSkillsPreview, thirdTalentIdsFor, THIRD_PASSIVES, thirdPassiveIcon } from "../standalone-third-jobs.js";
 import { thirdAuraColor } from "../standalone-third-aura.js";
 import { THIRD_STORY_ID, THIRD_STORY_NAME, createThirdStory, thirdStoryProgress } from "../standalone-third-story.js";
 import { hasFalcon as hasFalcon$ } from "../standalone-falcon.js";
@@ -4215,7 +4215,7 @@ function thirdJobPreviewHtml(hero, thirdTab = 0){
       ? glastText("Requirements met — return to character select to confirm your third-job promotion.", "條件已達成 — 回到角色選擇畫面即可確認三轉轉職。")
       : glastText("Preview only — three branches, choose one after promotion.", "技能預看 — 分三條支線，三轉後只能選一條。");
   const byId = new Map(thirdSkillsPreview(next.id).map(skill => [skill.id, skill]));
-  const ROWS = 12, COLS = 4;
+  const ROWS = 12, COLS = 5;
   const passiveId = (index, i) => `third_${next.id}.b${index}.p${i}`;
   const branchPts = index => {
     const branch = thirdBranchesFor(next.id)[index];
@@ -4237,11 +4237,14 @@ function thirdJobPreviewHtml(hero, thirdTab = 0){
     const active = unlocked && isChosen;
     const [s1, s2] = branch.skills.map(id => byId.get(id));
     const skills = [s1, s2];
+    // Two active skills, each heading its own sub-branch chain (cols 0-1 and
+    // 2.6-3.6, centre left empty until the ultimate) — same 5-column
+    // spacing as the second-job trees, so icons never overlap.
     const nodes = [
-      { id: s1.id + ".mastery", icon: s1.icon, row: 0, col: 0, maxRank: 5, learn: true },
-      { id: s2.id + ".mastery", icon: s2.icon, row: 0, col: 2, maxRank: 5, learn: true },
+      { id: s1.id + ".mastery", icon: s1.icon, row: 0, col: 0.9, maxRank: 5, learn: true },
+      { id: s2.id + ".mastery", icon: s2.icon, row: 0, col: 3.1, maxRank: 5, learn: true },
       ...THIRD_PASSIVES.map((passive, i) => ({
-        id: passiveId(index, i), icon: skills[passive.iconSkill].icon,
+        id: passiveId(index, i), icon: thirdPassiveIcon(next.id, index, i),
         row: passive.row, col: passive.col,
         maxRank: passive.maxRank, req: passive.req, req2: passive.req2,
       })),
@@ -4250,12 +4253,11 @@ function thirdJobPreviewHtml(hero, thirdTab = 0){
     const rankOf = node => hero.talents?.[node.id] ?? 0;
     const reqMet = node => [node.req, node.req2].filter(v => v !== undefined)
       .every(reqIndex => (hero.talents?.[passiveId(index, reqIndex)] ?? 0) >= THIRD_PASSIVES[reqIndex].maxRank);
-    const links = [[nodes[0], nodes[2]], [nodes[1], nodes[4]]];
+    const links = [[nodes[0], nodes[2]], [nodes[1], nodes[3]]];
     THIRD_PASSIVES.forEach((passive, i) => {
       if (passive.req !== undefined) links.push([nodes[2 + passive.req], nodes[2 + i]]);
       if (passive.req2 !== undefined) links.push([nodes[2 + passive.req2], nodes[2 + i]]);
     });
-    links.push([nodes[2 + 2], nodes[2 + 7]], [nodes[2 + 6], nodes[2 + 11]], [nodes[2 + 10], nodes[2 + 15]]);
     const arrows = links.map(([from, to]) => {
       const on = rankOf(from) >= from.maxRank ? " on" : "", out = [];
       if (from.col !== to.col) out.push(`<div class="arw h${on}" style="top:${fy(from.row)}%;left:${fx(Math.min(from.col, to.col))}%;width:${Math.abs(fx(to.col) - fx(from.col))}%"></div>`);
@@ -4281,8 +4283,8 @@ function thirdJobPreviewHtml(hero, thirdTab = 0){
       : isChosen ? `<button class="ro-btn small third-branch-reset">${glastText("Reset branch", "重置支線")}</button><span class="muted">${glastText("Other branches locked", "其他支線已鎖定")}</span>`
       : isLocked ? `<span class="muted">🔒 ${glastText("Locked by your specialization", "已被專精鎖定")}</span>`
       : `<button class="ro-btn primary third-branch-btn" data-third-branch="${index}" style="flex:1;font-weight:700">${glastText("Choose this branch", "選此專精")}</button>`;
-    const desc = branch.desc ? glastText(branch.desc[0], branch.desc[1])
-      : `${we[s1.id]?.name ?? s1.id} · ${we[s2.id]?.name ?? s2.id}`;
+    const desc = glastText(`${we[s1.id]?.name ?? s1.id} branch · ${we[s2.id]?.name ?? s2.id} branch`,
+      `「${we[s1.id]?.name ?? s1.id}」分支 · 「${we[s2.id]?.name ?? s2.id}」分支`);
     return `<div class="tree-col t${index}${index === activeTab ? " active" : ""}${isLocked ? " off-spec" : ""}" data-third-col="${index}"><div class="tree-head"><img src="${re.icons.get(s1.icon) ?? ""}"><b>${ot(glastText(branch.en, branch.zh))}</b>${headTag}<span class="pts">${branchPts(index)}</span></div><div class="tree-desc">${ot(desc)}</div><div style="display:flex;align-items:center;gap:8px;margin:2px 0 6px">${foot}</div><div class="tree-wrap"><div class="tree-board" style="height:${ROWS * 58}px">${tiers}${arrows}${nodeHtml}</div></div></div>`;
   }).join("");
   const head = unlocked ? "" : `<div class="tree-soon" style="grid-column:1/-1"><b>${ot(glastText(next.en, next.zh))}</b><span>${ot(status)}</span><span>${conditions.map(([done, label]) =>
