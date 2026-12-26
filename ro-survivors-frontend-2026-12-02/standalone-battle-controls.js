@@ -5,8 +5,10 @@ const AUTO_SELL_KEY = "ro-survivors:battle-auto-sell";
 const HIDE_ITEMS_KEY = "ro-survivors:battle-hide-ground-items";
 // Ground loot whose icon/name/beam can be hidden for performance; the drops
 // themselves stay in the world and are picked up exactly as before.
-// Only ordinary drops hide: chests, magnets, eggs, balls and mystery drops stay visible.
-const HIDEABLE_KINDS = new Set(["loot", "card", "drop"]);
+// Everything on the ground hides (gear, cards, coins, meat, gems, eggs,
+// balls, mystery drops and their beams) except chests and magnets, which
+// the player asked to keep visible.
+const KEEP_VISIBLE_KINDS = new Set(["chest", "magnet"]);
 const icon = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const ICONS = {
   compact: icon('<path d="m12 3 6 7-6 7-6-7Z"/><path d="M5 21h14M3 14l2 3m16-3-2 3"/>'),
@@ -375,18 +377,22 @@ export function mountBattleControls({ game, enabled, text, getSpeed, setSpeed,
 
   // Only views we hid are restored, so pickups the game hid itself (magnet
   // collection) are never forced back visible.
-  const hiddenByUs = new WeakSet();
+  const hiddenViews = new WeakSet();
+  const hiddenBeams = new WeakSet();
+  // A pickup's beam is a world3d beam object ({ group, update, dispose });
+  // the visible flag lives on its THREE group, not on the beam itself.
+  const beamTarget = pickup => pickup.beam?.group ?? pickup.beam;
   function applyGroundVisibility() {
     game.hideGroundItems = hideItems;
     for (const pickup of game.pickups ?? []) {
-      if (!pickup || pickup.dead || !HIDEABLE_KINDS.has(pickup.kind)) continue;
+      if (!pickup || pickup.dead || KEEP_VISIBLE_KINDS.has(pickup.kind)) continue;
+      const beam = beamTarget(pickup);
       if (hideItems) {
-        if (pickup.view && pickup.view.visible !== false) { pickup.view.visible = false; hiddenByUs.add(pickup); }
-        if (pickup.beam && typeof pickup.beam.visible === "boolean") pickup.beam.visible = false;
-      } else if (hiddenByUs.has(pickup)) {
-        if (pickup.view) pickup.view.visible = true;
-        if (pickup.beam && typeof pickup.beam.visible === "boolean") pickup.beam.visible = true;
-        hiddenByUs.delete(pickup);
+        if (pickup.view && pickup.view.visible !== false) { pickup.view.visible = false; hiddenViews.add(pickup); }
+        if (beam && beam.visible !== false) { beam.visible = false; hiddenBeams.add(pickup); }
+      } else {
+        if (hiddenViews.has(pickup)) { if (pickup.view) pickup.view.visible = true; hiddenViews.delete(pickup); }
+        if (hiddenBeams.has(pickup)) { if (beam) beam.visible = true; hiddenBeams.delete(pickup); }
       }
     }
   }
