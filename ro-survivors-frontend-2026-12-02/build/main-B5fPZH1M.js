@@ -3614,10 +3614,13 @@ function createTalentPanel({read,board,tooltip,reset,specReset,onChange,onJob,on
     document.addEventListener("pointerdown",outside);
     window.addEventListener("keydown",escape,true);
   }
-  let thirdView=false;
+  let thirdView=false, thirdTab=0;
   function render(job,branch,effect){
+    const scrollers=[];
+    for(let el=board;el;el=el.parentElement){if(el.scrollTop||el.scrollLeft)scrollers.push([el,el.scrollTop,el.scrollLeft]);}
+    const winY=window.scrollY;
     const hero=read(),future=job===Iu&&ao(hero.job).length<2;
-    const thirdHtml=thirdJobPreviewHtml(hero);
+    const thirdHtml=thirdJobPreviewHtml(hero,thirdTab);
     const showThird=thirdView&&!!thirdHtml;
     const thirdNext=thirdHtml?(thirdJobFor(hero)??(glastAdvancement(hero)?THIRD_JOBS[glastAdvancement(hero).id]:null)??Object.values(THIRD_JOBS).find(entry=>entry.job===hero.job)??null):null;
     const stageTabs=thirdNext?`<div class="tree-jobs" style="grid-column:1/-1">${ao(hero.job).map(s=>`<button class="ro-btn small tree-job${!showThird&&s===job?" active":""}" data-job="${s}">${La(_e(s),hero.look.gender)} <b>${rb(hero.talents,s)}/${Rk(hero.job,hero.jobLevel,s)}</b></button>`).join("")}<button class="ro-btn small stage-tab${showThird?" active":""}" data-stage="third">${ot(glastText(thirdNext.en,thirdNext.zh))}${hasThirdJob(hero)?` <b>${rb(hero.talents,hero.job+"#3")}/${Rk(hero.job,hero.jobLevel,hero.job+"#3")}</b>`:""}</button></div>`:"";
@@ -3637,6 +3640,13 @@ function createTalentPanel({read,board,tooltip,reset,specReset,onChange,onJob,on
     for(const button of board.querySelectorAll(".third-branch-btn")){button.disabled=locked;button.onclick=()=>{close();onThirdBranch?.(Number(button.dataset.thirdBranch));};}
     for(const button of board.querySelectorAll(".third-branch-reset")){button.disabled=locked;button.onclick=()=>{close();onThirdBranch?.(null);};}
 
+    for(const tab of board.querySelectorAll("[data-third-tab]"))tab.onclick=()=>{
+      thirdTab=Number(tab.dataset.thirdTab);
+      for(const t2 of board.querySelectorAll("[data-third-tab]"))t2.classList.toggle("active",Number(t2.dataset.thirdTab)===thirdTab);
+      for(const col of board.querySelectorAll(".tree-col[data-third-col]"))col.classList.toggle("active",Number(col.dataset.thirdCol)===thirdTab);
+    };
+    for(const [el,top,left] of scrollers){el.scrollTop=top;el.scrollLeft=left;}
+    if(window.scrollY!==winY)window.scrollTo(window.scrollX,winY);
     for(const icon of board.querySelectorAll(".talent")){
       const node=It[icon.dataset.t];
       if(tt){
@@ -4158,7 +4168,7 @@ function LG(a,e){document.getElementById("cp-pvp-build").onclick=()=>openStandal
       `花費 ${X} 點卡普拉點數重置專精？兩條專精的點數會返還，可以重新選擇專精。目前有 ${Z} 點。`,
       `Reiniciar as especializações por ${X} Pontos Kafra? Você recupera os pontos e pode escolher duas árvores novamente. Você tem ${Z}.`,
       `${X}カプラポイントで専門化をリセットしますか？才能ポイントが返還され、二つのツリーを選び直せます。所持：${Z}。`,
-    ) : d("¿Reiniciar la especialización por {price} Puntos Kafra? Recuperas los puntos de tus árboles de {job} y vuelves a elegir una de sus tres ramas. Tienes {kafra}.",{price:X,job:La(_e(t.job),t.look.gender),kafra:Z});if(Z<X)return qe(P,`${ae}<br><span class="error">${d("No tienes Puntos Kafra suficientes.")}</span>`,[{label:d("Cerrar")}]);ga(P,ae,d("Reiniciar"),()=>{X&&qw(-X);for(const id of Object.keys(t.talents)){const talent=It[id];if(talent?.job===t.job&&!talent.third&&I.includes(talent.branch))delete t.talents[id];}delete t.spec,delete t.secondarySpec,n(),Gh={reset:I},H.ui("ef_blessing",.3),Ja()})},Se("cp-stat-reset").onclick=()=>{_r(t.level,zi(),loRebirthStatBonus(t))!==_r(t.level,t.stats,loRebirthStatBonus(t))&&ga(d("Reiniciar estadísticas"),d("¿Reiniciar las estadísticas? Recuperas todos los puntos de estado."),d("Reiniciar"),()=>{t.stats=zi(),n(),Ja()})},sk("equip"),Ja(),U3(),gt("charpanel")}const T1=a=>{var e;if(a.pvpWeapon)return a.pvpWeapon.wtype;return(e=zo(a).find(t=>t.slot==="weapon"))==null?void 0:e.def.wtype},NA=a=>a.pvpWeapon?!!a.pvpShield:Dc(a);function zf(a,e){const ownSpec = !e.advanced; const t=a.talents[e.id]??0; if(!ownSpec)return `<b>${ot(e.name)}</b> <span class="muted">${d("Rango {r}/{max}",{r:t,max:e.maxRank})}</span><p class="advanced-talent-kind">${e.third?glastText("Third job", "三轉")+" · "+ot(glastText(thirdBranchesFor(thirdJobFor(a)?.id)[e.thirdBranch]?.en??"", thirdBranchesFor(thirdJobFor(a)?.id)[e.thirdBranch]?.zh??"")):glastText("Advanced second job", "進階二轉")+" · "+yc[e.job][e.branch].name}</p>${advancedTalentDetails(e,t)}<p class="muted">${a.warTalentIds?(t>0?"已解鎖，可在「出戰技能」選擇。":"投入 1 點天賦後，這招才會出現在「出戰技能」。"):t>0?glastText("Choose this skill in expedition level-ups to auto-cast it.", "遠征升級時選取此技能後會自動施放。"):glastText("Invest 1 talent point to add this skill to expedition level-up cards.", "投入 1 點天賦後，此技能才會進入遠征卡池。")}</p>${!activeAdvancedTalents(a).has(e)?`<p class="req">${e.third?glastText("Choose this third-job branch below to unlock; only one branch can be chosen.", "在下方三轉區選定這條支線後解鎖；三轉只能選一條支線。"):glastText("Complete the advanced promotion and choose this specialization to unlock.", "需完成進階二轉，並選定這條專精。")}</p>`:""}`; const s=s5(e,a.talents),n=t5(e).map(i=>It[i]).filter(i=>i&&(a.talents[i.id]??0)<i.maxRank);let o="";if(e.weapons){const i=T1(a),r=e.weapons.includes(i??""),l=r?d("Activo con tu arma actual."):i?d("Ahora no hace nada: llevas {weapon}.",{weapon:Hm(i)}):d("Ahora no hace nada: no llevas arma.");o=`<div class="tip-weapon ${r?"on":"off"}"><b>${d("Solo con {weapons}",{weapons:e.weapons.map(Hm).join(d(" o "))})}</b><br>${l}</div>`}if(e.needsShield){const i=NA(a);o+=`<div class="tip-weapon ${i?"on":"off"}"><b>${d("Solo con escudo")}</b><br>${i?d("Activo con tu equipo actual."):d("Ahora no hace nada: no llevas escudo.")}</div>`}return`<b>${ot(e.name)}</b>${Gi(e.name)?` <span class="ro-orig">(${ot(Gi(e.name))})</span>`:""} <span class="muted">${d("Rango {r}/{max}",{r:t,max:e.maxRank})}</span>${o}<br>${t>0?ot(e.desc(t)):ot(e.desc(1))}${t>0&&t<e.maxRank?`<br><span class="next">${d("Siguiente rango")}: ${ot(e.desc(t+1))}</span>`:""}${jG(a,e)}${ownSpec&&e.job===a.job&&chosenSpecializations(a).length>0&&!chosenSpecializations(a).includes(e.branch)&&!canChooseSpecialization(a,e.branch)?`<br><span class="req">${d("No es tu especialización: para cambiarla, reiníciala en este panel ({price} Puntos Kafra).",{price:Sb})}</span>`:""}${ownSpec&&e.job===a.job&&A1(a)?`<br><span class="req">${d("Antes elige una especialización con el botón de su rama.")}</span>`:""}${s?"":`<br><span class="req">${d("Requiere {n} puntos en {branch}.",{n:talentRowRequirement(e.job,e.branch,e.row),branch:yc[e.job][e.branch].name})}</span>`}${n.map(i=>`<br><span class="req">${d("Requiere {talent} al máximo ({n}/{max}).",{talent:ot(i.name),n:a.talents[i.id]??0,max:i.maxRank})}</span>`).join("")}`}function jG(a,e){var i;if(!e.path)return"";const t=yc[e.job][e.branch].paths??{},s=t[e.path],n=a5(e,a.talents),o=s?`<br><span class="path">${d("Camino")}: <b>${ot(s.name)}</b> — ${ot(s.desc)}</span>`:"";return n?`${o}<br><span class="req">${d("Camino cerrado: ya vas por {path}. Los dos caminos de una skill no se juntan.",{path:ot(((i=t[n])==null?void 0:i.name)??n)})}</span>`:o}function A1(a){return specializationLimit(a)>0&&chosenSpecializations(a).length===0}
+    ) : d("¿Reiniciar la especialización por {price} Puntos Kafra? Recuperas los puntos de tus árboles de {job} y vuelves a elegir una de sus tres ramas. Tienes {kafra}.",{price:X,job:La(_e(t.job),t.look.gender),kafra:Z});if(Z<X)return qe(P,`${ae}<br><span class="error">${d("No tienes Puntos Kafra suficientes.")}</span>`,[{label:d("Cerrar")}]);ga(P,ae,d("Reiniciar"),()=>{X&&qw(-X);for(const id of Object.keys(t.talents)){const talent=It[id];if(talent?.job===t.job&&!talent.third&&I.includes(talent.branch))delete t.talents[id];}delete t.spec,delete t.secondarySpec,n(),Gh={reset:I},H.ui("ef_blessing",.3),Ja()})},Se("cp-stat-reset").onclick=()=>{_r(t.level,zi(),loRebirthStatBonus(t))!==_r(t.level,t.stats,loRebirthStatBonus(t))&&ga(d("Reiniciar estadísticas"),d("¿Reiniciar las estadísticas? Recuperas todos los puntos de estado."),d("Reiniciar"),()=>{t.stats=zi(),n(),Ja()})},sk("equip"),Ja(),U3(),gt("charpanel")}const T1=a=>{var e;if(a.pvpWeapon)return a.pvpWeapon.wtype;return(e=zo(a).find(t=>t.slot==="weapon"))==null?void 0:e.def.wtype},NA=a=>a.pvpWeapon?!!a.pvpShield:Dc(a);function zf(a,e){const ownSpec = !e.advanced; const t=a.talents[e.id]??0; if(!ownSpec)return `<b>${ot(e.name)}</b> <span class="muted">${d("Rango {r}/{max}",{r:t,max:e.maxRank})}</span><p class="advanced-talent-kind">${e.third?glastText("Third job", "三轉")+" · "+ot(glastText(thirdBranchesFor(thirdJobFor(a)?.id)[e.thirdBranch]?.en??"", thirdBranchesFor(thirdJobFor(a)?.id)[e.thirdBranch]?.zh??"")):glastText("Advanced second job", "進階二轉")+" · "+yc[e.job][e.branch].name}</p>${advancedTalentDetails(e,t)}<p class="muted">${a.warTalentIds?(t>0?"已解鎖，可在「出戰技能」選擇。":"投入 1 點天賦後，這招才會出現在「出戰技能」。"):t>0?glastText("Choose this skill in expedition level-ups to auto-cast it.", "遠征升級時選取此技能後會自動施放。"):glastText("Invest 1 talent point to add this skill to expedition level-up cards.", "投入 1 點天賦後，此技能才會進入遠征卡池。")}</p>${!activeAdvancedTalents(a).has(e)?`<p class="req">${e.third?glastText("Choose this third-job branch above to unlock; only one branch can be chosen.", "在上方按「選此專精」選定這條支線後解鎖；三轉只能選一條支線。"):glastText("Complete the advanced promotion and choose this specialization to unlock.", "需完成進階二轉，並選定這條專精。")}</p>`:""}`; const s=s5(e,a.talents),n=t5(e).map(i=>It[i]).filter(i=>i&&(a.talents[i.id]??0)<i.maxRank);let o="";if(e.weapons){const i=T1(a),r=e.weapons.includes(i??""),l=r?d("Activo con tu arma actual."):i?d("Ahora no hace nada: llevas {weapon}.",{weapon:Hm(i)}):d("Ahora no hace nada: no llevas arma.");o=`<div class="tip-weapon ${r?"on":"off"}"><b>${d("Solo con {weapons}",{weapons:e.weapons.map(Hm).join(d(" o "))})}</b><br>${l}</div>`}if(e.needsShield){const i=NA(a);o+=`<div class="tip-weapon ${i?"on":"off"}"><b>${d("Solo con escudo")}</b><br>${i?d("Activo con tu equipo actual."):d("Ahora no hace nada: no llevas escudo.")}</div>`}return`<b>${ot(e.name)}</b>${Gi(e.name)?` <span class="ro-orig">(${ot(Gi(e.name))})</span>`:""} <span class="muted">${d("Rango {r}/{max}",{r:t,max:e.maxRank})}</span>${o}<br>${t>0?ot(e.desc(t)):ot(e.desc(1))}${t>0&&t<e.maxRank?`<br><span class="next">${d("Siguiente rango")}: ${ot(e.desc(t+1))}</span>`:""}${jG(a,e)}${ownSpec&&e.job===a.job&&chosenSpecializations(a).length>0&&!chosenSpecializations(a).includes(e.branch)&&!canChooseSpecialization(a,e.branch)?`<br><span class="req">${d("No es tu especialización: para cambiarla, reiníciala en este panel ({price} Puntos Kafra).",{price:Sb})}</span>`:""}${ownSpec&&e.job===a.job&&A1(a)?`<br><span class="req">${d("Antes elige una especialización con el botón de su rama.")}</span>`:""}${s?"":`<br><span class="req">${d("Requiere {n} puntos en {branch}.",{n:talentRowRequirement(e.job,e.branch,e.row),branch:yc[e.job][e.branch].name})}</span>`}${n.map(i=>`<br><span class="req">${d("Requiere {talent} al máximo ({n}/{max}).",{talent:ot(i.name),n:a.talents[i.id]??0,max:i.maxRank})}</span>`).join("")}`}function jG(a,e){var i;if(!e.path)return"";const t=yc[e.job][e.branch].paths??{},s=t[e.path],n=a5(e,a.talents),o=s?`<br><span class="path">${d("Camino")}: <b>${ot(s.name)}</b> — ${ot(s.desc)}</span>`:"";return n?`${o}<br><span class="req">${d("Camino cerrado: ya vas por {path}. Los dos caminos de una skill no se juntan.",{path:ot(((i=t[n])==null?void 0:i.name)??n)})}</span>`:o}function A1(a){return specializationLimit(a)>0&&chosenSpecializations(a).length===0}
 const Mv = (a, chosen = chosenSpecializations(a)) => {
   const advanced = activeAdvancedTalents(a,chosen);
   if (advanced.size) return [...chosen,...[...advanced].map(talent=>talent.id)];
@@ -4179,7 +4189,7 @@ function secondSpecializationLabel() {
 // (5/10/15/.../55), prerequisite connectors, per-node ranks and branch
 // locking — a full talent tree like the second-job trees, only taller.
 // Choosing ONE branch locks the other two columns (greyed, with a lock).
-function thirdJobPreviewHtml(hero){
+function thirdJobPreviewHtml(hero, thirdTab = 0){
   const adv = glastAdvancement(hero);
   const next = thirdJobFor(hero) ?? (adv ? THIRD_JOBS[adv.id] : null)
     ?? Object.values(THIRD_JOBS).find(entry => entry.job === hero.job) ?? null;
@@ -4205,70 +4215,38 @@ function thirdJobPreviewHtml(hero){
       ? glastText("Requirements met — return to character select to confirm your third-job promotion.", "條件已達成 — 回到角色選擇畫面即可確認三轉轉職。")
       : glastText("Preview only — three branches, choose one after promotion.", "技能預看 — 分三條支線，三轉後只能選一條。");
   const byId = new Map(thirdSkillsPreview(next.id).map(skill => [skill.id, skill]));
-  const ROW_H = 62, ROWS = 12;
+  const ROWS = 12, COLS = 4;
   const passiveId = (index, i) => `third_${next.id}.b${index}.p${i}`;
   const branchPts = index => {
     const branch = thirdBranchesFor(next.id)[index];
     return branch.skills.reduce((sum, id) => sum + (hero.talents?.[id + ".mastery"] ?? 0), 0)
       + THIRD_PASSIVES.reduce((sum, passive, i) => sum + (hero.talents?.[passiveId(index, i)] ?? 0), 0);
   };
-  const branchMax = 10 + THIRD_PASSIVES.reduce((sum, passive) => sum + passive.maxRank, 0);
-  const style = `<style>
-    .lo-third{grid-column:1/-1;background:linear-gradient(#f4f8fd,#e8eff8);border:1px solid #9db8d6;border-radius:12px;padding:10px 12px;color:#22354d}
-    .lo-third-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-    .lo-third-head b{font-size:1.08em;color:#1d3f68}
-    .lo-third-chip{background:#fff;border:1px solid #b9cde6;border-radius:8px;padding:3px 10px;font-size:.92em}
-    .lo-third-chip.on{background:#2f6fb4;color:#fff;border-color:#2f6fb4;font-weight:700}
-    .lo-third-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-    @media (max-width:760px){.lo-third-cols{grid-template-columns:minmax(0,1fr)}}
-    .lo-third .tree-col{border:1px solid #a9c0dc;border-radius:10px;overflow:hidden;background:#fffdf4;display:flex;flex-direction:column}
-    .lo-third .tree-col.t1{background:#fdf4f4}.lo-third .tree-col.t2{background:#f2f7fd}
-    .lo-third .tree-col.off-spec{background:#eef1f5}
-    .lo-third .tree-col.off-spec .lo-tboard{filter:grayscale(.85);opacity:.55}
-    .lo-third .tree-head{display:flex;align-items:center;gap:6px;background:linear-gradient(#5b8cc4,#35619c);color:#fff;padding:7px 10px}
-    .lo-third .tree-head img{width:26px;height:26px;border-radius:5px;background:#fff3}
-    .lo-third .tree-head b{font-size:1.02em;white-space:nowrap}
-    .lo-third .spec-tag{background:#fff;color:#2f6fb4;border-radius:6px;padding:1px 7px;font-size:.82em;font-weight:700;white-space:nowrap}
-    .lo-third .spec-tag.off{background:#d7dee8;color:#5a6b7f}
-    .lo-third .tree-head .pts{margin-left:auto;background:#ffffff2e;border-radius:999px;padding:1px 10px;font-weight:700}
-    .lo-third .tree-desc{padding:6px 10px 2px;font-size:.88em;color:#5a6b7f;min-height:2.2em}
-    .lo-tboard{position:relative;margin:2px 6px 6px}
-    .lo-tier{position:absolute;left:0;right:0;border-top:1px dashed #c3d2e4;pointer-events:none}
-    .lo-tier span{position:absolute;left:1px;top:1px;font-size:11px;color:#8aa0b8}
-    .lo-arw{position:absolute;background:#b9c9dc;pointer-events:none}
-    .lo-arw.on{background:#4a86c8}
-    .lo-arw-head{position:absolute;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #b9c9dc;transform:translate(-50%,-100%);pointer-events:none}
-    .lo-arw-head.on{border-top-color:#4a86c8}
-    .lo-third .talent.lo-tnode{position:absolute;width:44px;height:44px;transform:translate(-50%,0);border:2px solid #7fa6cf;border-radius:9px;background:#fff;box-shadow:0 1px 3px #0002;cursor:pointer}
-    .lo-third .talent.lo-tnode::before{content:none!important}
-    .lo-third .talent.lo-tnode img{width:100%;height:100%;border-radius:7px;display:block}
-    .lo-third .talent.lo-tnode .rank{position:absolute;right:-7px;bottom:-7px;background:#2f6fb4;color:#fff;border-radius:6px;padding:0 5px;font-size:11px;font-weight:700;line-height:1.5}
-    .lo-third .talent.lo-tnode.some{border-color:#3a9d4e}
-    .lo-third .talent.lo-tnode.maxed{border-color:#d9a521;box-shadow:0 0 0 2px #ffe9a8}
-    .lo-third .talent.lo-tnode.locked{filter:grayscale(.9);opacity:.6}
-    .lo-third .talent.lo-tnode.lo-wait{filter:grayscale(.55);opacity:.8}
-    .lo-tlabel{position:absolute;left:50%;top:46px;transform:translateX(-50%);font-size:11px;color:#40536b;white-space:nowrap;pointer-events:none}
-    .lo-third-foot{display:flex;align-items:center;gap:8px;padding:0 10px 10px;margin-top:auto}
-    .lo-third-foot .muted{color:#7a8ca3;font-size:.88em}
-    .lo-third-hint{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;color:#5a6b7f;font-size:.9em}
-  </style>`;
-  const branchCols = thirdBranchesFor(next.id).map((branch, index) => {
+  // Same markup/classes as the second-job trees (FA): tree-tabs on mobile,
+  // tree-col/tree-head/tree-desc/tree-board, .talent nodes, .arw connectors,
+  // .tier rows. No custom panel, no node labels underneath.
+  const branches = thirdBranchesFor(next.id);
+  const activeTab = chosenBranch ?? Math.min(2, Math.max(0, thirdTab));
+  const tabs = `<div class="tree-tabs" style="grid-column:1/-1">${branches.map((branch, index) => {
+    const [s1] = branch.skills.map(id => byId.get(id));
+    return `<button class="tree-tab${index === activeTab ? " active" : ""}" data-third-tab="${index}"><img src="${re.icons.get(s1.icon) ?? ""}"><span>${ot(glastText(branch.en, branch.zh))}</span><b>${branchPts(index)}</b></button>`;
+  }).join("")}</div>`;
+  const branchCols = branches.map((branch, index) => {
     const isChosen = chosenBranch === index;
     const isLocked = unlocked && chosenBranch !== null && !isChosen;
     const active = unlocked && isChosen;
     const [s1, s2] = branch.skills.map(id => byId.get(id));
     const skills = [s1, s2];
-    // Node table: two skill-mastery nodes on tier row 0, then the 18 passives.
     const nodes = [
-      { id: s1.id + ".mastery", icon: s1.icon, label: we[s1.id]?.name ?? s1.id, row: 0, col: 0, maxRank: 5, learn: true },
-      { id: s2.id + ".mastery", icon: s2.icon, label: we[s2.id]?.name ?? s2.id, row: 0, col: 2, maxRank: 5, learn: true },
+      { id: s1.id + ".mastery", icon: s1.icon, row: 0, col: 0, maxRank: 5, learn: true },
+      { id: s2.id + ".mastery", icon: s2.icon, row: 0, col: 2, maxRank: 5, learn: true },
       ...THIRD_PASSIVES.map((passive, i) => ({
         id: passiveId(index, i), icon: skills[passive.iconSkill].icon,
-        label: glastText(passive.en, passive.zh), row: passive.row, col: passive.col,
+        row: passive.row, col: passive.col,
         maxRank: passive.maxRank, req: passive.req, req2: passive.req2,
       })),
     ];
-    const pos = node => ({ x: (node.col + .5) / 4 * 100, y: node.row * ROW_H + 6 });
+    const fx = col => (col + .5) / COLS * 100, fy = row => (row + .5) / ROWS * 100;
     const rankOf = node => hero.talents?.[node.id] ?? 0;
     const reqMet = node => [node.req, node.req2].filter(v => v !== undefined)
       .every(reqIndex => (hero.talents?.[passiveId(index, reqIndex)] ?? 0) >= THIRD_PASSIVES[reqIndex].maxRank);
@@ -4279,48 +4257,39 @@ function thirdJobPreviewHtml(hero){
     });
     links.push([nodes[2 + 2], nodes[2 + 7]], [nodes[2 + 6], nodes[2 + 11]], [nodes[2 + 10], nodes[2 + 15]]);
     const arrows = links.map(([from, to]) => {
-      const a = pos(from), b = pos(to), on = rankOf(from) >= from.maxRank ? " on" : "";
-      const midY = a.y + 44 + Math.max(4, (b.y - a.y - 44) / 2);
-      let html = `<div class="lo-arw${on}" style="left:calc(${a.x}% - 1px);top:${a.y + 44}px;width:3px;height:${midY - a.y - 44}px"></div>`;
-      if (a.x !== b.x) html += `<div class="lo-arw${on}" style="left:${Math.min(a.x, b.x)}%;top:${midY}px;width:${Math.abs(b.x - a.x)}%;height:3px"></div>`;
-      html += `<div class="lo-arw${on}" style="left:calc(${b.x}% - 1px);top:${midY}px;width:3px;height:${b.y - midY}px"></div>`;
-      html += `<div class="lo-arw-head${on}" style="left:${b.x}%;top:${b.y}px"></div>`;
-      return html;
+      const on = rankOf(from) >= from.maxRank ? " on" : "", out = [];
+      if (from.col !== to.col) out.push(`<div class="arw h${on}" style="top:${fy(from.row)}%;left:${fx(Math.min(from.col, to.col))}%;width:${Math.abs(fx(to.col) - fx(from.col))}%"></div>`);
+      if (from.row !== to.row) out.push(`<div class="arw v${on}" style="left:${fx(to.col)}%;top:${fy(from.row)}%;height:${fy(to.row) - fy(from.row)}%"></div>`);
+      out.push(`<div class="arw-head${on}" style="left:${fx(to.col)}%;top:${fy(to.row)}%"></div>`);
+      return out.join("");
     }).join("");
-    const tiers = Array.from({ length: ROWS - 1 }, (_, i) =>
-      `<div class="lo-tier" style="top:${(i + 1) * ROW_H}px"><span>${(i + 1) * 5}</span></div>`).join("");
+    const tiers = Array.from({ length: ROWS }, (_, i) => i > 0
+      ? `<div class="tier" style="top:${i / ROWS * 100}%;height:${100 / ROWS}%"><span>${i * 5}</span></div>` : "").join("");
     const nodeHtml = nodes.map(node => {
-      const rank = rankOf(node), p = pos(node);
-      const cls = ["talent", "advanced", "lo-tnode", node.learn ? "learn" : "",
-        !active ? "locked" : rank >= node.maxRank ? "maxed" : rank > 0 ? "some" : reqMet(node) ? "can" : "lo-wait"].join(" ");
-      return `<div class="${cls}" data-t="${node.id}" data-uid="${node.id}" data-advanced="1" title="${ot(node.label)}" style="left:${p.x}%;top:${p.y}px"><img src="${re.icons.get(node.icon) ?? ""}"><span class="rank">${rank}/${node.maxRank}</span><span class="lo-tlabel">${ot(node.label)}</span></div>`;
+      const rank = rankOf(node), cls = ["talent", "advanced"];
+      if (node.learn) cls.push("learn");
+      if (!active || !reqMet(node)) { if (rank === 0) cls.push("locked"); }
+      if (rank >= node.maxRank) cls.push("maxed");
+      else if (rank > 0) cls.push("some");
+      else if (active && reqMet(node)) cls.push("can");
+      return `<div class="${cls.join(" ")}" data-t="${node.id}" data-uid="${node.id}" data-advanced="1" style="left:${fx(node.col)}%;top:${fy(node.row)}%"><img src="${re.icons.get(node.icon) ?? ""}"><span class="rank">${rank}/${node.maxRank}</span></div>`;
     }).join("");
     const headTag = isChosen ? `<span class="spec-tag">${glastText("Specialization", "專精")}</span>`
       : isLocked ? `<span class="spec-tag off">🔒</span>` : "";
+    // Choose/reset button on TOP, above the board (not buried at the bottom).
     const foot = !unlocked ? `<span class="muted">${ot(we[s1.id]?.name ?? s1.id)} · ${ot(we[s2.id]?.name ?? s2.id)}</span>`
       : isChosen ? `<button class="ro-btn small third-branch-reset">${glastText("Reset branch", "重置支線")}</button><span class="muted">${glastText("Other branches locked", "其他支線已鎖定")}</span>`
       : isLocked ? `<span class="muted">🔒 ${glastText("Locked by your specialization", "已被專精鎖定")}</span>`
-      : `<button class="ro-btn primary small third-branch-btn" data-third-branch="${index}">${glastText("Choose this branch", "選此專精")}</button>`;
+      : `<button class="ro-btn primary third-branch-btn" data-third-branch="${index}" style="flex:1;font-weight:700">${glastText("Choose this branch", "選此專精")}</button>`;
     const desc = branch.desc ? glastText(branch.desc[0], branch.desc[1])
       : `${we[s1.id]?.name ?? s1.id} · ${we[s2.id]?.name ?? s2.id}`;
-    return `<div class="tree-col t${index}${isChosen ? " active" : ""}${isLocked ? " off-spec" : ""}">
-      <div class="tree-head"><img src="${re.icons.get(s1.icon) ?? ""}"><b>${ot(glastText(branch.en, branch.zh))}</b>${headTag}<span class="pts">${branchPts(index)}</span></div>
-      <div class="tree-desc">${ot(desc)}</div>
-      <div class="tree-wrap"><div class="tree-board lo-tboard" style="height:${ROWS * ROW_H}px">${tiers}${arrows}${nodeHtml}</div></div>
-      <div class="lo-third-foot">${foot}</div>
-    </div>`;
+    return `<div class="tree-col t${index}${index === activeTab ? " active" : ""}${isLocked ? " off-spec" : ""}" data-third-col="${index}"><div class="tree-head"><img src="${re.icons.get(s1.icon) ?? ""}"><b>${ot(glastText(branch.en, branch.zh))}</b>${headTag}<span class="pts">${branchPts(index)}</span></div><div class="tree-desc">${ot(desc)}</div><div style="display:flex;align-items:center;gap:8px;margin:2px 0 6px">${foot}</div><div class="tree-wrap"><div class="tree-board" style="height:${ROWS * 58}px">${tiers}${arrows}${nodeHtml}</div></div></div>`;
   }).join("");
-  const condHtml = unlocked ? "" : `<div style="margin:0 0 8px">${conditions.map(([done, label]) =>
-    `<span style="margin-right:12px;${done ? "color:#3a9d4e" : "color:#7a8ca3"}">${done ? "✓" : "○"} ${ot(label)}</span>`).join("")}</div>`;
-  const totalPts = [0, 1, 2].reduce((sum, i) => sum + branchPts(i), 0);
-  return `<div class="third-preview lo-third">${style}
-    <div class="lo-third-head"><b>${ot(glastText(next.en, next.zh))}</b>
-      <span class="lo-third-chip">${ot(({knight:"劍士",crusader:"劍士",wizard:"魔法師",sage:"魔法師",hunter:"弓箭手",bard:"弓箭手",priest:"服事",monk:"服事",assassin:"盜賊",rogue:"盜賊",blacksmith:"商人",alchemist:"商人"})[next.job] ?? next.job)}</span><span class="lo-third-chip">${ot(La(_e(next.job), hero.look?.gender))}</span><span class="lo-third-chip on">${ot(glastText(next.en, next.zh))} ${totalPts}/${branchMax}</span>
-      <span style="color:#5a6b7f">${ot(status)}</span></div>
-    ${condHtml}
-    <div class="lo-third-cols">${branchCols}</div>
-    <div class="lo-third-hint"><span>${glastText("Click: add point · Right-click: remove point", "點擊：加點・右鍵：減點")}</span><span>${glastText("Tier rows need the prerequisite node maxed", "下層節點需先點滿前置節點")}</span></div>
-  </div>`;
+  const head = unlocked ? "" : `<div class="tree-soon" style="grid-column:1/-1"><b>${ot(glastText(next.en, next.zh))}</b><span>${ot(status)}</span><span>${conditions.map(([done, label]) =>
+    `<span style="margin-right:12px;${done ? "color:#3a9d4e" : ""}">${done ? "✓" : "○"} ${ot(label)}</span>`).join("")}</span></div>`;
+  const hint = unlocked && chosenBranch === null
+    ? `<div class="tree-soon" style="grid-column:1/-1"><span>${ot(status)}</span></div>` : "";
+  return head + hint + tabs + branchCols;
 }
 function FA(a,e,t=!1,s=a.job){if(!yc[s])return"";const catalog = new Set(a.warTalentIds??(isStandaloneGame()&&!a.pvpWeapon?[...advancedTalentIdsFor({...a,job:s,dev:false,
     advancedJob:glastAdvancement({job:s,look:a.look})?.id}),...(s===a.job?thirdTalentIdsFor(a):[])]:[]));
