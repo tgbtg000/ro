@@ -40,7 +40,7 @@ export function thirdJobRequirements(character) {
   const cleared = character?.stagesCleared ?? [];
   return {
     advanced: !!thirdJobFor(character),
-    jobLevel: (character?.jobLevel ?? 0) >= 50,
+    jobLevel: !!character?.thirdJob || (character?.jobLevel ?? 0) >= 50,
     sphinx: mvps.includes("pharaoh") || cleared.includes("sphinx"),
     orcDungeon: mvps.includes("orc_dungeon_lord") || cleared.includes("orc_dungeon"),
     story: cleared.includes("third_story"),
