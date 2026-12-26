@@ -10081,37 +10081,55 @@ function openMountManager(characterId,onBack){
   };
   render();
 }
-function loMountTownDecor(town){
+function loMountScale(mount){
+  // Normalize every mount sprite to roughly the same on-screen size:
+  // at most ~100 world units wide and ~74 tall, whatever the raw frame is.
   try{
-    const canvas=document.createElement("canvas");canvas.id="lo-mount-canvas";
-    canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5";
-    document.body.appendChild(canvas);
-    const g=canvas.getContext("2d");let W=0,Hh=0;
-    const resize=()=>{W=canvas.width=innerWidth;Hh=canvas.height=innerHeight};resize();addEventListener("resize",resize);
-    let raf=0,alive=true,lastCheck=0,mount=null;
+    const f=re.sheetInfo(mount.sprite)?.action("idle")?.dirs?.[0]?.[0]?.frame;
+    if(f?.width>0&&f?.height>0)return Math.max(.8,Math.min(4.4,104/f.width,76/f.height));
+  }catch{}
+  return 1.4;
+}
+function loMountMakeView(mount){
+  if(!re.sheetInfo(mount.sprite))return null;
+  const view=new be;
+  const shadow=rw(new no().ellipse(0,4,42,12).fill({color:0,alpha:.28}),"shadow",0,.35);
+  const spr=new cs(re.sheet(mount.sprite),"idle");
+  spr.scale.set(loMountScale(mount));spr.y=-14;
+  view.addChild(shadow,spr);
+  return {view,spr};
+}
+function loMountTownDecor(town){
+  // Draw the real mount sprite in the town entity layer, under the player,
+  // exactly like NPCs and pets. (Previously this painted a coloured ellipse
+  // plus an emoji and the mount name on a DOM canvas over the town.)
+  try{
+    let raf=0,alive=true,last=performance.now(),lastCheck=0,mount=null;
+    let view=null,spr=null,curId=null,moving=false,lastX=null,lastY=null;
+    const drop=()=>{if(view){try{town.entityLayer.removeChild(view);view.destroy({children:!0})}catch{}}view=null;spr=null;curId=null;moving=false};
     const tick=(now)=>{
       if(!alive)return;raf=requestAnimationFrame(tick);
-      g.clearRect(0,0,W,Hh);
+      const dt=Math.min(100,Math.max(0,now-last));last=now;
       if(document.hidden||!town.player)return;
-      if(now-lastCheck>500){lastCheck=now;mount=loActiveMount()}
-      if(!mount)return;
-      try{
-        const p=town.world3d.project(town.player.x,town.player.y,0);
-        const q=town.world3d.project(town.player.x,town.player.y,100);
-        const s=Math.max(.3,Math.abs(p.y-q.y)/100);
-        const bob=Math.sin(now/180)*4*s;
-        g.beginPath();g.ellipse(p.x,p.y+6*s,52*s,15*s,0,0,Math.PI*2);g.fillStyle="rgba(0,0,0,.25)";g.fill();
-        g.beginPath();g.ellipse(p.x,p.y-14*s+bob,46*s,26*s,0,0,Math.PI*2);g.fillStyle=mount.color;g.fill();
-        g.lineWidth=2;g.strokeStyle="rgba(36,48,77,.55)";g.stroke();
-        g.font=`${Math.round(44*s)}px serif`;g.textAlign="center";g.textBaseline="middle";
-        g.fillText(mount.icon,p.x,p.y-20*s+bob);
-        g.font=`700 ${Math.max(11,Math.round(15*s))}px sans-serif`;
-        g.lineWidth=3;g.strokeStyle="rgba(255,255,255,.9)";
-        g.strokeText(mount.name,p.x,p.y+24*s);g.fillStyle="#24304d";g.fillText(mount.name,p.x,p.y+24*s);
-      }catch{}
+      if(now-lastCheck>400){lastCheck=now;mount=loActiveMount()}
+      const wantId=mount?mount.id:null;
+      if(wantId!==curId){
+        drop();
+        if(mount){const made=loMountMakeView(mount);if(made){view=made.view;spr=made.spr;curId=mount.id;town.entityLayer.addChild(view)}}
+      }
+      if(!view||!spr)return;
+      const px=town.player.x,py=town.player.y;
+      const dx=lastX===null?0:px-lastX,dy=lastY===null?0:py-lastY;
+      lastX=px;lastY=py;
+      const isMoving=Math.hypot(dx,dy)>.4;
+      if(isMoving!==moving){moving=isMoving;try{spr.play(moving?"walk":"idle")}catch{}}
+      try{spr.dir=nr(town.player.facingX||dx||0,town.player.facingY||dy||1)}catch{}
+      try{spr.update(dt)}catch{}
+      view.position.set(px,py+10);
+      view.zIndex=py-1;
     };
     raf=requestAnimationFrame(tick);
-    town.cleanup.push(()=>{alive=false;cancelAnimationFrame(raf);removeEventListener("resize",resize);canvas.remove()});
+    town.cleanup.push(()=>{alive=false;cancelAnimationFrame(raf);drop()});
   }catch(err){console.warn("mount decor",err)}
 }
 function loMountTick(game,dt){
@@ -10122,27 +10140,29 @@ function loMountTick(game,dt){
       game._loMountCd=2;
       const mount=loActiveMount();game._loMount=mount;
       if(mount)try{game.addBuff("speed",mount.speed,3,"lo_mount")}catch{}
-      if(mount&&game._loMountView&&game._loMountId!==mount.id){try{game.entityLayer.removeChild(game._loMountView);game._loMountView.destroy({children:!0})}catch{}game._loMountView=null}
-      if(!mount&&game._loMountView){try{game.entityLayer.removeChild(game._loMountView);game._loMountView.destroy({children:!0})}catch{}game._loMountView=null;game._loMountId=null}
+      if((!mount||game._loMountId!==mount.id)&&game._loMountView){
+        try{game.entityLayer.removeChild(game._loMountView);game._loMountView.destroy({children:!0})}catch{}
+        game._loMountView=null;game._loMountSprite=null;game._loMountId=null;game._loMountMoving=false;
+      }
       if(mount&&!game._loMountView&&!game._loMountFailed){
         try{
-          const view=new be;
-          const shadow=rw(new no().ellipse(0,10,46,13).fill({color:0,alpha:.3}),"shadow",0,.35);
-          view.addChild(shadow);
-          if(re.sheetInfo(mount.sprite)){
-            const spr=new cs(re.sheet(mount.sprite),"idle");spr.scale.set(1.15);view.addChild(spr);game._loMountSprite=spr;
-          }else{
-            const body=new no().ellipse(0,-8,42,24).fill(parseInt(mount.color.slice(1),16));view.addChild(body);
-          }
-          game.entityLayer.addChild(view);game._loMountView=view;game._loMountId=mount.id;
+          const made=loMountMakeView(mount);
+          if(made){game.entityLayer.addChild(made.view);game._loMountView=made.view;game._loMountSprite=made.spr;game._loMountId=mount.id}
         }catch{game._loMountFailed=true}
       }
     }
-    const view=game._loMountView;
+    const view=game._loMountView,spr=game._loMountSprite;
     if(view&&game._loMount){
-      view.position.set(game.player.x,game.player.y+16+Math.sin(game.time*6)*2);
-      view.zIndex=game.player.y-1;
-      try{game._loMountSprite?.update(dt*1000)}catch{}
+      const px=game.player.x,py=game.player.y;
+      const dx=game._loMountLastX===undefined?0:px-game._loMountLastX;
+      const dy=game._loMountLastY===undefined?0:py-game._loMountLastY;
+      game._loMountLastX=px;game._loMountLastY=py;
+      const isMoving=Math.hypot(dx,dy)>.4;
+      if(spr&&isMoving!==game._loMountMoving){game._loMountMoving=isMoving;try{spr.play(isMoving?"walk":"idle")}catch{}}
+      if(spr&&(dx||dy))try{spr.dir=nr(dx,dy)}catch{}
+      view.position.set(px,py+10+Math.sin(game.time*6)*2);
+      view.zIndex=py-1;
+      try{spr?.update(dt*1000)}catch{}
     }
   }catch{}
 }
