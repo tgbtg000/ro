@@ -40,7 +40,7 @@
     if (small && small.textContent !== SUBTITLE) small.textContent = SUBTITLE;
     var tags = doc.querySelectorAll('.sp-tags .sp-tag');
     if (tags[0]) { tags[0].textContent = SERVER_NAME; tags[0].classList.add('lo-server-tag'); }
-    if (tags[1]) tags[1].textContent = '卡片掉落 一般15%·小王10%·王5%';
+    if (tags[1]) tags[1].textContent = '卡片掉落 一般5%·小王50%·王50%';
     var brandSmall = doc.querySelector('.brand small');
     if (brandSmall) brandSmall.textContent = SERVER_NAME + ' · ' + SUBTITLE;
     var meta = doc.querySelector('.sp-meta');
@@ -131,7 +131,7 @@
       '第三章第一關「獅身人面像地下密穴」開放，法老王於 14 分鐘出場',
       '三轉 13 職開放，每職 6 招技能，含正服外觀與專屬光環',
       '註冊帳號不用信箱，直接打帳號密碼即可',
-      '卡片掉落率：一般怪 15%、小王 10%、王卡 5%'
+      '卡片掉落率：一般怪 5%、小王 50%、王卡 50%'
     ];
     list.innerHTML = items.map(function (t) { return '<li>' + t + '</li>'; }).join('');
     list.hidden = false;
