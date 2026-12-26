@@ -10082,20 +10082,30 @@ function openMountManager(characterId,onBack){
   render();
 }
 function loMountScale(mount){
-  // Normalize every mount sprite to roughly the same on-screen size:
-  // at most ~100 world units wide and ~74 tall, whatever the raw frame is.
+  // Keep mounts clearly smaller than the rider: at most ~78 world units
+  // wide and ~58 tall (the old 104x76 covered the whole character).
   try{
     const f=re.sheetInfo(mount.sprite)?.action("idle")?.dirs?.[0]?.[0]?.frame;
-    if(f?.width>0&&f?.height>0)return Math.max(.8,Math.min(4.4,104/f.width,76/f.height));
+    if(f?.width>0&&f?.height>0)return Math.max(.5,Math.min(3.6,78/f.width,58/f.height));
   }catch{}
-  return 1.4;
+  return .9;
+}
+function loMountLift(player,on,bob=0){
+  // Sit the rider on the mount's back: lift the player sprite while mounted,
+  // restore its original offset on dismount. Bob is shared with the mount
+  // view so rider and mount bounce together while moving.
+  try{
+    const spr=player?.sprite;if(!spr)return;
+    if(spr._loMountBaseY===undefined)spr._loMountBaseY=spr.y||0;
+    spr.y=spr._loMountBaseY+(on?-22+bob:0);
+  }catch{}
 }
 function loMountMakeView(mount){
   if(!re.sheetInfo(mount.sprite))return null;
   const view=new be;
-  const shadow=rw(new no().ellipse(0,4,42,12).fill({color:0,alpha:.28}),"shadow",0,.35);
+  const shadow=rw(new no().ellipse(0,4,26,8).fill({color:0,alpha:.28}),"shadow",0,.35);
   const spr=new cs(re.sheet(mount.sprite),"idle");
-  spr.scale.set(loMountScale(mount));spr.y=-14;
+  spr.scale.set(loMountScale(mount));spr.y=-4;
   view.addChild(shadow,spr);
   return {view,spr};
 }
@@ -10106,7 +10116,7 @@ function loMountTownDecor(town){
   try{
     let raf=0,alive=true,last=performance.now(),lastCheck=0,mount=null;
     let view=null,spr=null,curId=null,moving=false,lastX=null,lastY=null;
-    const drop=()=>{if(view){try{town.entityLayer.removeChild(view);view.destroy({children:!0})}catch{}}view=null;spr=null;curId=null;moving=false};
+    const drop=()=>{loMountLift(town.player,false);if(view){try{town.entityLayer.removeChild(view);view.destroy({children:!0})}catch{}}view=null;spr=null;curId=null;moving=false};
     const tick=(now)=>{
       if(!alive)return;raf=requestAnimationFrame(tick);
       const dt=Math.min(100,Math.max(0,now-last));last=now;
@@ -10125,7 +10135,9 @@ function loMountTownDecor(town){
       if(isMoving!==moving){moving=isMoving;try{spr.play(moving?"walk":"idle")}catch{}}
       try{spr.dir=nr(town.player.facingX||dx||0,town.player.facingY||dy||1)}catch{}
       try{spr.update(dt)}catch{}
-      view.position.set(px,py+10);
+      const bob=moving?Math.sin(now/90)*2:0;
+      loMountLift(town.player,true,bob);
+      view.position.set(px,py+2+bob);
       view.zIndex=py-1;
     };
     raf=requestAnimationFrame(tick);
@@ -10142,7 +10154,7 @@ function loMountTick(game,dt){
       if(mount)try{game.addBuff("speed",mount.speed,3,"lo_mount")}catch{}
       if((!mount||game._loMountId!==mount.id)&&game._loMountView){
         try{game.entityLayer.removeChild(game._loMountView);game._loMountView.destroy({children:!0})}catch{}
-        game._loMountView=null;game._loMountSprite=null;game._loMountId=null;game._loMountMoving=false;
+        game._loMountView=null;game._loMountSprite=null;game._loMountId=null;game._loMountMoving=false;loMountLift(game.player,false);
       }
       if(mount&&!game._loMountView&&!game._loMountFailed){
         try{
@@ -10159,8 +10171,10 @@ function loMountTick(game,dt){
       game._loMountLastX=px;game._loMountLastY=py;
       const isMoving=Math.hypot(dx,dy)>.4;
       if(spr&&isMoving!==game._loMountMoving){game._loMountMoving=isMoving;try{spr.play(isMoving?"walk":"idle")}catch{}}
-      if(spr&&(dx||dy))try{spr.dir=nr(dx,dy)}catch{}
-      view.position.set(px,py+10+Math.sin(game.time*6)*2);
+      try{spr.dir=nr(game.player.facingX||dx||0,game.player.facingY||dy||1)}catch{}
+      const bob=isMoving?Math.sin(game.time*10)*2:0;
+      loMountLift(game.player,true,bob);
+      view.position.set(px,py+2+bob);
       view.zIndex=py-1;
       try{spr?.update(dt*1000)}catch{}
     }
