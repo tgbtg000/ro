@@ -1,20 +1,20 @@
 export const THOR_VOLCANO_ID = "thor_volcano";
 export const THOR_VOLCANO_NAME = "Volcán Thor";
-export const THOR_VOLCANO_GEAR_SCORE = 850; // recommended gear score, levels 104-108
+export const THOR_VOLCANO_GEAR_SCORE = 850; // recommended gear score, levels 94-96
 
 // Chapter 3, stage 8 (tier 5). Monsters, gear and cards are taken from the
 // official Thor Volcano; the Survivors gameplay is unchanged. Terrain and BGM
 // reuse the gef_dun01/boss pack until a native map is imported.
 // Variants borrow existing sprites, like the Snow Festival monsters.
 export const THOR_VOLCANO_MONSTERS = [
-  { id: "thor_volcano_kasa", name: "Kasa", sprite: "greatest_general", level: 104, hp: 8000, speed: 120, damage: 97, exp: 49, radius: 18 },
-  { id: "thor_volcano_salamander", name: "Salamander", sprite: "side_winder", level: 105, hp: 9700, speed: 152, damage: 104, exp: 53, radius: 17 },
-  { id: "thor_volcano_bow_guardian", name: "Bow Guardian", sprite: "raydric_archer", level: 106, hp: 10600, speed: 116, damage: 111, exp: 57, radius: 18 },
-  { id: "thor_volcano_sword_guardian", name: "Sword Guardian", sprite: "raydric", level: 107, hp: 12800, speed: 128, damage: 117, exp: 62, radius: 20 },
-  { id: "thor_volcano_byorgue", name: "Byorgue", sprite: "khalitzburg", level: 107, hp: 11900, speed: 134, damage: 115, exp: 60, radius: 19 },
-  { id: "thor_volcano_byorgue_captain", name: "Byorgue Captain", sprite: "khalitzburg", level: 108, hp: 7737400, speed: 136, damage: 336, exp: 4311, radius: 31, scale: 1.5, boss: "mini" },
-  { id: "thor_volcano_sword_guardian_lord", name: "Sword Guardian Lord", sprite: "raydric", level: 108, hp: 9063800, speed: 130, damage: 349, exp: 4753, radius: 35, scale: 1.6, boss: "mini" },
-  { id: "thor_volcano_ifrit", name: "Ifrit", sprite: "dark_lord", level: 108, hp: 18127600, speed: 112, damage: 420, exp: 12822, radius: 47, scale: 1.8, boss: "mvp", lootRolls: 2 },
+  { id: "thor_volcano_kasa", name: "Kasa", sprite: "greatest_general", level: 94, hp: 8000, speed: 120, damage: 97, exp: 49, radius: 18 },
+  { id: "thor_volcano_salamander", name: "Salamander", sprite: "side_winder", level: 94, hp: 9700, speed: 152, damage: 104, exp: 53, radius: 17 },
+  { id: "thor_volcano_bow_guardian", name: "Bow Guardian", sprite: "raydric_archer", level: 95, hp: 10600, speed: 116, damage: 111, exp: 57, radius: 18 },
+  { id: "thor_volcano_sword_guardian", name: "Sword Guardian", sprite: "raydric", level: 96, hp: 12800, speed: 128, damage: 117, exp: 62, radius: 20 },
+  { id: "thor_volcano_byorgue", name: "Byorgue", sprite: "khalitzburg", level: 96, hp: 11900, speed: 134, damage: 115, exp: 60, radius: 19 },
+  { id: "thor_volcano_byorgue_captain", name: "Byorgue Captain", sprite: "khalitzburg", level: 96, hp: 7737400, speed: 136, damage: 336, exp: 4311, radius: 31, scale: 1.5, boss: "mini" },
+  { id: "thor_volcano_sword_guardian_lord", name: "Sword Guardian Lord", sprite: "raydric", level: 96, hp: 9063800, speed: 130, damage: 349, exp: 4753, radius: 35, scale: 1.6, boss: "mini" },
+  { id: "thor_volcano_ifrit", name: "Ifrit", sprite: "dark_lord", level: 96, hp: 18127600, speed: 112, damage: 420, exp: 12822, radius: 47, scale: 1.8, boss: "mvp", lootRolls: 2 },
 ];
 
 export const THOR_VOLCANO_TRAITS = {

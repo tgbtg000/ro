@@ -1,20 +1,20 @@
 export const ICE_CAVE_ID = "ice_cave";
 export const ICE_CAVE_NAME = "Cueva de Hielo de Rachel";
-export const ICE_CAVE_GEAR_SCORE = 820; // recommended gear score, levels 100-104
+export const ICE_CAVE_GEAR_SCORE = 820; // recommended gear score, levels 92-94
 
 // Chapter 3, stage 7 (tier 5). Monsters, gear and cards are taken from the
 // official Rachel Ice Cave; the Survivors gameplay is unchanged. Terrain and BGM
 // reuse the xmas_fild01/xmas pack until a native map is imported.
 // Variants borrow existing sprites, like the Snow Festival monsters.
 export const ICE_CAVE_MONSTERS = [
-  { id: "ice_cave_siroma", name: "Siroma", sprite: "marin", level: 100, hp: 5500, speed: 132, damage: 71, exp: 38, radius: 15 },
-  { id: "ice_cave_snowier", name: "Snowier", sprite: "snowier", level: 101, hp: 8300, speed: 118, damage: 87, exp: 45, radius: 19 },
-  { id: "ice_cave_iceicle", name: "Iceicle", sprite: "marin", level: 101, hp: 5900, speed: 0, damage: 79, exp: 39, radius: 14 },
-  { id: "ice_cave_gazeti", name: "Gazeti", sprite: "alice", level: 102, hp: 9900, speed: 140, damage: 97, exp: 51, radius: 18 },
-  { id: "ice_cave_ice_titan", name: "Ice Titan", sprite: "ice_titan", level: 103, hp: 12600, speed: 92, damage: 107, exp: 57, radius: 23 },
-  { id: "ice_cave_gazeti_elder", name: "Elder Gazeti", sprite: "alice", level: 103, hp: 6513600, speed: 142, damage: 292, exp: 3652, radius: 30, scale: 1.5, boss: "mini" },
-  { id: "ice_cave_ice_titan_king", name: "Ice Titan King", sprite: "ice_titan", level: 104, hp: 7895300, speed: 96, damage: 308, exp: 4145, radius: 38, scale: 1.6, boss: "mini" },
-  { id: "ice_cave_ktullanux", name: "Ktullanux", sprite: "garm", level: 104, hp: 15790600, speed: 124, damage: 367, exp: 11053, radius: 46, scale: 1.8, boss: "mvp", lootRolls: 2 },
+  { id: "ice_cave_siroma", name: "Siroma", sprite: "marin", level: 92, hp: 5500, speed: 132, damage: 71, exp: 38, radius: 15 },
+  { id: "ice_cave_snowier", name: "Snowier", sprite: "snowier", level: 92, hp: 8300, speed: 118, damage: 87, exp: 45, radius: 19 },
+  { id: "ice_cave_iceicle", name: "Iceicle", sprite: "marin", level: 92, hp: 5900, speed: 0, damage: 79, exp: 39, radius: 14 },
+  { id: "ice_cave_gazeti", name: "Gazeti", sprite: "alice", level: 93, hp: 9900, speed: 140, damage: 97, exp: 51, radius: 18 },
+  { id: "ice_cave_ice_titan", name: "Ice Titan", sprite: "ice_titan", level: 94, hp: 12600, speed: 92, damage: 107, exp: 57, radius: 23 },
+  { id: "ice_cave_gazeti_elder", name: "Elder Gazeti", sprite: "alice", level: 94, hp: 6513600, speed: 142, damage: 292, exp: 3652, radius: 30, scale: 1.5, boss: "mini" },
+  { id: "ice_cave_ice_titan_king", name: "Ice Titan King", sprite: "ice_titan", level: 94, hp: 7895300, speed: 96, damage: 308, exp: 4145, radius: 38, scale: 1.6, boss: "mini" },
+  { id: "ice_cave_ktullanux", name: "Ktullanux", sprite: "garm", level: 94, hp: 15790600, speed: 124, damage: 367, exp: 11053, radius: 46, scale: 1.8, boss: "mvp", lootRolls: 2 },
 ];
 
 export const ICE_CAVE_TRAITS = {

@@ -5,14 +5,14 @@ export const ORC_DUNGEON_NAME = "Mazmorra Orca";
 // Survivors gameplay unchanged. Variants borrow existing sprites (sprite field),
 // terrain/BGM reuse goblin_pit/orc_village packs until native maps are imported.
 export const ORC_DUNGEON_MONSTERS = [
-  { id: "orc_dungeon_zombie", name: "Zombi Orco", sprite: "zombie", level: 76, hp: 4800, speed: 122, damage: 52, exp: 27, radius: 17, undead: true },
-  { id: "orc_dungeon_skeleton", name: "Esqueleto Orco", sprite: "orc_skeleton", level: 77, hp: 4800, speed: 122, damage: 52, exp: 27, radius: 17, undead: true },
-  { id: "orc_dungeon_zenorc", name: "Zenorc", sprite: "orc_warrior", level: 78, hp: 6600, speed: 100, damage: 56, exp: 30, radius: 20 },
-  { id: "orc_dungeon_drainliar", name: "Drainliar", sprite: "drainliar", level: 79, hp: 3800, speed: 158, damage: 47, exp: 25, radius: 15 },
-  { id: "orc_dungeon_steel_chonchon", name: "Chonchon de Acero", sprite: "chonchon", level: 80, hp: 3500, speed: 145, damage: 45, exp: 22, radius: 14 },
-  { id: "orc_dungeon_lady", name: "Dama Orca", sprite: "orc_lady", level: 79, hp: 3808000, speed: 118, damage: 168, exp: 2128, radius: 32, scale: 1.5, boss: "mini" },
-  { id: "orc_dungeon_hero", name: "Héroe Orco", sprite: "high_orc", level: 80, hp: 4368000, speed: 110, damage: 176, exp: 2408, radius: 34, scale: 1.6, boss: "mini" },
-  { id: "orc_dungeon_lord", name: "Jefe Orco", sprite: "high_orc", level: 80, hp: 8512000, speed: 114, damage: 202, exp: 5824, radius: 44, scale: 1.45, boss: "mvp", lootRolls: 2 },
+  { id: "orc_dungeon_zombie", name: "Zombi Orco", sprite: "zombie", level: 75, hp: 4800, speed: 122, damage: 52, exp: 27, radius: 17, undead: true },
+  { id: "orc_dungeon_skeleton", name: "Esqueleto Orco", sprite: "orc_skeleton", level: 76, hp: 4800, speed: 122, damage: 52, exp: 27, radius: 17, undead: true },
+  { id: "orc_dungeon_zenorc", name: "Zenorc", sprite: "orc_warrior", level: 76, hp: 6600, speed: 100, damage: 56, exp: 30, radius: 20 },
+  { id: "orc_dungeon_drainliar", name: "Drainliar", sprite: "drainliar", level: 77, hp: 3800, speed: 158, damage: 47, exp: 25, radius: 15 },
+  { id: "orc_dungeon_steel_chonchon", name: "Chonchon de Acero", sprite: "chonchon", level: 78, hp: 3500, speed: 145, damage: 45, exp: 22, radius: 14 },
+  { id: "orc_dungeon_lady", name: "Dama Orca", sprite: "orc_lady", level: 77, hp: 3808000, speed: 118, damage: 168, exp: 2128, radius: 32, scale: 1.5, boss: "mini" },
+  { id: "orc_dungeon_hero", name: "Héroe Orco", sprite: "high_orc", level: 78, hp: 4368000, speed: 110, damage: 176, exp: 2408, radius: 34, scale: 1.6, boss: "mini" },
+  { id: "orc_dungeon_lord", name: "Jefe Orco", sprite: "high_orc", level: 78, hp: 8512000, speed: 114, damage: 202, exp: 5824, radius: 44, scale: 1.45, boss: "mvp", lootRolls: 2 },
 ];
 
 export const ORC_DUNGEON_TRAITS = {

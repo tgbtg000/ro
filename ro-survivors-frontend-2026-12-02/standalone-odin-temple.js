@@ -1,20 +1,20 @@
 export const ODIN_TEMPLE_ID = "odin_temple";
 export const ODIN_TEMPLE_NAME = "Templo de Odín";
-export const ODIN_TEMPLE_GEAR_SCORE = 910; // recommended gear score, levels 112-116
+export const ODIN_TEMPLE_GEAR_SCORE = 910; // recommended gear score, levels 98-99
 
 // Chapter 3, stage 10 (tier 5). Monsters, gear and cards are taken from the
 // official Odin Temple; the Survivors gameplay is unchanged. Terrain and BGM
 // reuse the prt_throne/endless pack until a native map is imported.
 // Variants borrow existing sprites, like the Snow Festival monsters.
 export const ODIN_TEMPLE_MONSTERS = [
-  { id: "odin_temple_plasma", name: "Plasma", sprite: "marine_sphere", level: 112, hp: 9400, speed: 144, damage: 125, exp: 64, radius: 15 },
-  { id: "odin_temple_plasma_red", name: "Red Plasma", sprite: "marine_sphere", level: 113, hp: 11100, speed: 148, damage: 133, exp: 69, radius: 15 },
-  { id: "odin_temple_skogul", name: "Skogul", sprite: "alice", level: 114, hp: 14400, speed: 142, damage: 144, exp: 75, radius: 18 },
-  { id: "odin_temple_frus", name: "Frus", sprite: "whisper_boss", level: 114, hp: 15000, speed: 146, damage: 147, exp: 78, radius: 18 },
-  { id: "odin_temple_skeggiold", name: "Skeggiold", sprite: "angeling", level: 115, hp: 16600, speed: 110, damage: 155, exp: 83, radius: 20 },
-  { id: "odin_temple_skeggiold_elder", name: "Elder Skeggiold", sprite: "angeling", level: 116, hp: 10260400, speed: 114, damage: 433, exp: 5685, radius: 34, scale: 1.6, boss: "mini" },
-  { id: "odin_temple_valkyrie", name: "Valkyrie", sprite: "alice", level: 116, hp: 11924200, speed: 150, damage: 449, exp: 6239, radius: 33, scale: 1.6, boss: "mini" },
-  { id: "odin_temple_randgris", name: "Randgris", sprite: "alice", level: 116, hp: 23848500, speed: 146, damage: 549, exp: 17193, radius: 46, scale: 2.2, boss: "mvp", lootRolls: 2 },
+  { id: "odin_temple_plasma", name: "Plasma", sprite: "marine_sphere", level: 98, hp: 9400, speed: 144, damage: 125, exp: 64, radius: 15 },
+  { id: "odin_temple_plasma_red", name: "Red Plasma", sprite: "marine_sphere", level: 98, hp: 11100, speed: 148, damage: 133, exp: 69, radius: 15 },
+  { id: "odin_temple_skogul", name: "Skogul", sprite: "alice", level: 98, hp: 14400, speed: 142, damage: 144, exp: 75, radius: 18 },
+  { id: "odin_temple_frus", name: "Frus", sprite: "whisper_boss", level: 98, hp: 15000, speed: 146, damage: 147, exp: 78, radius: 18 },
+  { id: "odin_temple_skeggiold", name: "Skeggiold", sprite: "angeling", level: 99, hp: 16600, speed: 110, damage: 155, exp: 83, radius: 20 },
+  { id: "odin_temple_skeggiold_elder", name: "Elder Skeggiold", sprite: "angeling", level: 99, hp: 10260400, speed: 114, damage: 433, exp: 5685, radius: 34, scale: 1.6, boss: "mini" },
+  { id: "odin_temple_valkyrie", name: "Valkyrie", sprite: "alice", level: 99, hp: 11924200, speed: 150, damage: 449, exp: 6239, radius: 33, scale: 1.6, boss: "mini" },
+  { id: "odin_temple_randgris", name: "Randgris", sprite: "alice", level: 99, hp: 23848500, speed: 146, damage: 549, exp: 17193, radius: 46, scale: 2.2, boss: "mvp", lootRolls: 2 },
 ];
 
 export const ODIN_TEMPLE_TRAITS = {

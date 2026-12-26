@@ -1,20 +1,20 @@
 export const NAMELESS_ID = "nameless";
 export const NAMELESS_NAME = "Monasterio de la Isla sin Nombre";
-export const NAMELESS_GEAR_SCORE = 880; // recommended gear score, levels 108-112
+export const NAMELESS_GEAR_SCORE = 880; // recommended gear score, levels 96-98
 
 // Chapter 3, stage 9 (tier 5). Monsters, gear and cards are taken from the
 // official Nameless Island Monastery; the Survivors gameplay is unchanged. Terrain and BGM
 // reuse the gl_chyard/glast_heim pack until a native map is imported.
 // Variants borrow existing sprites, like the Snow Festival monsters.
 export const NAMELESS_MONSTERS = [
-  { id: "nameless_ragged_zombie", name: "Ragged Zombie", sprite: "zombie", level: 108, hp: 9400, speed: 88, damage: 106, exp: 54, radius: 18, undead: true },
-  { id: "nameless_zombie_slaughter", name: "Zombie Slaughter", sprite: "ghoul", level: 109, hp: 11400, speed: 104, damage: 116, exp: 59, radius: 19, undead: true },
-  { id: "nameless_hellhound", name: "Hellhound", sprite: "matyr", level: 109, hp: 10400, speed: 160, damage: 114, exp: 59, radius: 17 },
-  { id: "nameless_flame_skull", name: "Flame Skull", sprite: "whisper", level: 110, hp: 10900, speed: 146, damage: 124, exp: 64, radius: 16, undead: true },
-  { id: "nameless_banshee", name: "Banshee", sprite: "whisper_boss", level: 111, hp: 13900, speed: 138, damage: 131, exp: 69, radius: 19 },
-  { id: "nameless_necromancer", name: "Necromancer", sprite: "elder", level: 112, hp: 8913500, speed: 120, damage: 381, exp: 4952, radius: 31, scale: 1.5, undead: true, boss: "mini" },
-  { id: "nameless_fallen_bishop", name: "Fallen Bishop Hibram", sprite: "npc_bishop", level: 112, hp: 10399000, speed: 118, damage: 396, exp: 5447, radius: 33, scale: 1.5, boss: "mini" },
-  { id: "nameless_beelzebub", name: "Beelzebub", sprite: "hunter_fly", level: 112, hp: 20798100, speed: 140, damage: 480, exp: 14856, radius: 44, scale: 2.4, boss: "mvp", lootRolls: 2 },
+  { id: "nameless_ragged_zombie", name: "Ragged Zombie", sprite: "zombie", level: 96, hp: 9400, speed: 88, damage: 106, exp: 54, radius: 18, undead: true },
+  { id: "nameless_zombie_slaughter", name: "Zombie Slaughter", sprite: "ghoul", level: 96, hp: 11400, speed: 104, damage: 116, exp: 59, radius: 19, undead: true },
+  { id: "nameless_hellhound", name: "Hellhound", sprite: "matyr", level: 96, hp: 10400, speed: 160, damage: 114, exp: 59, radius: 17 },
+  { id: "nameless_flame_skull", name: "Flame Skull", sprite: "whisper", level: 97, hp: 10900, speed: 146, damage: 124, exp: 64, radius: 16, undead: true },
+  { id: "nameless_banshee", name: "Banshee", sprite: "whisper_boss", level: 98, hp: 13900, speed: 138, damage: 131, exp: 69, radius: 19 },
+  { id: "nameless_necromancer", name: "Necromancer", sprite: "elder", level: 98, hp: 8913500, speed: 120, damage: 381, exp: 4952, radius: 31, scale: 1.5, undead: true, boss: "mini" },
+  { id: "nameless_fallen_bishop", name: "Fallen Bishop Hibram", sprite: "npc_bishop", level: 98, hp: 10399000, speed: 118, damage: 396, exp: 5447, radius: 33, scale: 1.5, boss: "mini" },
+  { id: "nameless_beelzebub", name: "Beelzebub", sprite: "hunter_fly", level: 98, hp: 20798100, speed: 140, damage: 480, exp: 14856, radius: 44, scale: 2.4, boss: "mvp", lootRolls: 2 },
 ];
 
 export const NAMELESS_TRAITS = {

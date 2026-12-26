@@ -5,15 +5,15 @@ export const COMODO_CAVE_NAME = "Cueva de Comodo";
 // Survivors gameplay unchanged. Variants borrow existing sprites (sprite field),
 // terrain/BGM reuse byalan_field/byalan packs until native maps are imported.
 export const COMODO_CAVE_MONSTERS = [
-  { id: "comodo_medusa", name: "Medusa", sprite: "isis", level: 80, hp: 4900, speed: 110, damage: 65, exp: 33, radius: 16 },
-  { id: "comodo_megalith", name: "Megalito", sprite: "wooden_golem", level: 81, hp: 7400, speed: 100, damage: 63, exp: 34, radius: 20 },
-  { id: "comodo_stalactic_golem", name: "Gólem Estalactita", sprite: "stone_shooter", level: 82, hp: 7400, speed: 100, damage: 63, exp: 34, radius: 20 },
-  { id: "comodo_nereid", name: "Nereida", sprite: "merman", level: 83, hp: 4900, speed: 110, damage: 65, exp: 33, radius: 16 },
-  { id: "comodo_tri_joint", name: "Triarticulado", sprite: "argiope", level: 84, hp: 5400, speed: 122, damage: 58, exp: 30, radius: 17 },
-  { id: "comodo_sea_otter_skel", name: "Piraña Esqueleto", sprite: "sword_fish", level: 84, hp: 4300, speed: 158, damage: 53, exp: 28, radius: 15, undead: true },
-  { id: "comodo_medusa_queen", name: "Reina Medusa", sprite: "isis", level: 83, hp: 4265000, speed: 118, damage: 188, exp: 2383, radius: 32, scale: 1.5, boss: "mini" },
-  { id: "comodo_stalactic_king", name: "Rey Estalactita", sprite: "stone_shooter", level: 84, hp: 4892200, speed: 110, damage: 197, exp: 2697, radius: 34, scale: 1.6, boss: "mini" },
-  { id: "comodo_tao_gunka", name: "Tao Gunka", sprite: "wooden_golem", level: 84, hp: 9533400, speed: 114, damage: 226, exp: 6523, radius: 44, scale: 1.45, boss: "mvp", lootRolls: 2 },
+  { id: "comodo_medusa", name: "Medusa", sprite: "isis", level: 78, hp: 4900, speed: 110, damage: 65, exp: 33, radius: 16 },
+  { id: "comodo_megalith", name: "Megalito", sprite: "wooden_golem", level: 79, hp: 7400, speed: 100, damage: 63, exp: 34, radius: 20 },
+  { id: "comodo_stalactic_golem", name: "Gólem Estalactita", sprite: "stone_shooter", level: 80, hp: 7400, speed: 100, damage: 63, exp: 34, radius: 20 },
+  { id: "comodo_nereid", name: "Nereida", sprite: "merman", level: 80, hp: 4900, speed: 110, damage: 65, exp: 33, radius: 16 },
+  { id: "comodo_tri_joint", name: "Triarticulado", sprite: "argiope", level: 81, hp: 5400, speed: 122, damage: 58, exp: 30, radius: 17 },
+  { id: "comodo_sea_otter_skel", name: "Piraña Esqueleto", sprite: "sword_fish", level: 81, hp: 4300, speed: 158, damage: 53, exp: 28, radius: 15, undead: true },
+  { id: "comodo_medusa_queen", name: "Reina Medusa", sprite: "isis", level: 80, hp: 4265000, speed: 118, damage: 188, exp: 2383, radius: 32, scale: 1.5, boss: "mini" },
+  { id: "comodo_stalactic_king", name: "Rey Estalactita", sprite: "stone_shooter", level: 81, hp: 4892200, speed: 110, damage: 197, exp: 2697, radius: 34, scale: 1.6, boss: "mini" },
+  { id: "comodo_tao_gunka", name: "Tao Gunka", sprite: "wooden_golem", level: 81, hp: 9533400, speed: 114, damage: 226, exp: 6523, radius: 44, scale: 1.45, boss: "mvp", lootRolls: 2 },
 ];
 
 export const COMODO_CAVE_TRAITS = {

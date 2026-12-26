@@ -10,13 +10,13 @@ export const XMAS_CARDS = Object.freeze({
 });
 
 // Ball index (standalone-xmas.js XMAS_BALLS) -> cards and the chance that one opening gives a card.
-// All card rates are 50%.
+// Card rates: mini/general ball 10%, MVP balls 5%.
 export const XMAS_BALL_CARDS = Object.freeze({
   3: Object.freeze([4109, 4417, 4415, 4243, 95101, 95102]),
   4: Object.freeze([4318]),
   5: Object.freeze([4324]),
 });
-export const XMAS_BALL_CARD_RATES = Object.freeze({ 3: .5, 4: .5, 5: .5 });
+export const XMAS_BALL_CARD_RATES = Object.freeze({ 3: .1, 4: .05, 5: .05 });
 
 export const COOKIE_FEAST = Object.freeze({ kills: 25, heal: .05 });
 export const MARIN_CHILL = Object.freeze({ chance: 1, seconds: 2 });
@@ -102,7 +102,7 @@ export function registerXmasCards(define, { vit, agi, str, armor, flee, crit, sp
       `${ANTONIO_GIFT.every}秒ごとに足元に肉が落ち、拾うと最大HPの${percent(amount)}を回復。`
     ))(ANTONIO_GIFT.heal),
   ]);
-  define(95101, "xmas_goblin", "shoes", [
+  define(95101, "xmas_goblin", "weapon", [
     agi(2), extra("xmasSnowball", chance => text(
       `${percent(chance)} de probabilidad al golpear de pegar una bola de nieve que ralentiza al objetivo ${GOBLIN_SNOWBALL.seconds} s (jefes, ${GOBLIN_SNOWBALL.seconds / 2} s).`,
       `${percent(chance)} chance on hit to stick a snowball that slows the target for ${GOBLIN_SNOWBALL.seconds}s (bosses: ${GOBLIN_SNOWBALL.seconds / 2}s).`,

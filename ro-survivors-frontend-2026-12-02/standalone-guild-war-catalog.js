@@ -2023,7 +2023,7 @@ export const WAR_CARDS = {
   "95065": {"slot":"garment","stats":{"flee":0.03}},
   "95092": {"slot":"headgear","stats":{"haste":0.05}},
   "95093": {"slot":"accessory","stats":{"damageMult":0.05}},
-  "95101": {"slot":"shoes","stats":{"agi":2,"xmasSnowball":0.05}},
+  "95101": {"slot":"weapon","stats":{"agi":2,"xmasSnowball":0.05}},
   "95102": {"slot":"shield","stats":{"str":1,"armor":1,"lowHpDamage":0.05,"xmasLowHpGuard":0.1}},
   "300297": {"slot":"shoes","mvp":true,"stats":{"damageMult":0.1}},
 };

@@ -5,16 +5,16 @@ export const EINBROCH_MINE_NAME = "Mina de Einbroch";
 // Survivors gameplay unchanged. Variants borrow existing sprites (sprite field),
 // terrain/BGM reuse anthell02/biolab_b1 packs until native maps are imported.
 export const EINBROCH_MINE_MONSTERS = [
-  { id: "einbroch_miner", name: "Minero Poseído", sprite: "steam_goblin", level: 92, hp: 7600, speed: 122, damage: 81, exp: 42, radius: 17 },
-  { id: "einbroch_iron_trilobite", name: "Trilobite de Hierro", sprite: "argiope", level: 93, hp: 10400, speed: 100, damage: 88, exp: 48, radius: 20 },
-  { id: "einbroch_gas", name: "Gas Venenoso", sprite: "whisper", level: 94, hp: 5500, speed: 145, damage: 70, exp: 35, radius: 14 },
-  { id: "einbroch_obsidian", name: "Obsidiana", sprite: "stone_shooter", level: 95, hp: 10400, speed: 100, damage: 88, exp: 48, radius: 20 },
-  { id: "einbroch_ore_golem", name: "Gólem de Mineral", sprite: "wooden_golem", level: 96, hp: 10400, speed: 100, damage: 88, exp: 48, radius: 20 },
-  { id: "einbroch_heater", name: "Calentador de Chatarra", sprite: "steam_goblin", level: 96, hp: 6900, speed: 110, damage: 92, exp: 46, radius: 16 },
-  { id: "einbroch_teddy_bear", name: "Osito de Peluche", sprite: "cookie", level: 96, hp: 7600, speed: 122, damage: 81, exp: 42, radius: 17 },
-  { id: "einbroch_ungoliant", name: "Ungoliant", sprite: "killer_mantis", level: 95, hp: 5992000, speed: 118, damage: 264, exp: 3348, radius: 32, scale: 1.5, boss: "mini" },
-  { id: "einbroch_mine_overseer", name: "Capataz de la Mina", sprite: "steam_goblin", level: 96, hp: 6873100, speed: 110, damage: 277, exp: 3789, radius: 34, scale: 1.6, boss: "mini" },
-  { id: "einbroch_rsx_0806", name: "RSX-0806", sprite: "c_tower_manager", level: 96, hp: 13393800, speed: 114, damage: 317, exp: 9164, radius: 44, scale: 1.45, boss: "mvp", lootRolls: 2 },
+  { id: "einbroch_miner", name: "Minero Poseído", sprite: "steam_goblin", level: 87, hp: 7600, speed: 122, damage: 81, exp: 42, radius: 17 },
+  { id: "einbroch_iron_trilobite", name: "Trilobite de Hierro", sprite: "argiope", level: 88, hp: 10400, speed: 100, damage: 88, exp: 48, radius: 20 },
+  { id: "einbroch_gas", name: "Gas Venenoso", sprite: "whisper", level: 88, hp: 5500, speed: 145, damage: 70, exp: 35, radius: 14 },
+  { id: "einbroch_obsidian", name: "Obsidiana", sprite: "stone_shooter", level: 89, hp: 10400, speed: 100, damage: 88, exp: 48, radius: 20 },
+  { id: "einbroch_ore_golem", name: "Gólem de Mineral", sprite: "wooden_golem", level: 90, hp: 10400, speed: 100, damage: 88, exp: 48, radius: 20 },
+  { id: "einbroch_heater", name: "Calentador de Chatarra", sprite: "steam_goblin", level: 90, hp: 6900, speed: 110, damage: 92, exp: 46, radius: 16 },
+  { id: "einbroch_teddy_bear", name: "Osito de Peluche", sprite: "cookie", level: 90, hp: 7600, speed: 122, damage: 81, exp: 42, radius: 17 },
+  { id: "einbroch_ungoliant", name: "Ungoliant", sprite: "killer_mantis", level: 89, hp: 5992000, speed: 118, damage: 264, exp: 3348, radius: 32, scale: 1.5, boss: "mini" },
+  { id: "einbroch_mine_overseer", name: "Capataz de la Mina", sprite: "steam_goblin", level: 90, hp: 6873100, speed: 110, damage: 277, exp: 3789, radius: 34, scale: 1.6, boss: "mini" },
+  { id: "einbroch_rsx_0806", name: "RSX-0806", sprite: "c_tower_manager", level: 90, hp: 13393800, speed: 114, damage: 317, exp: 9164, radius: 44, scale: 1.45, boss: "mvp", lootRolls: 2 },
 ];
 
 export const EINBROCH_MINE_TRAITS = {

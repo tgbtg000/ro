@@ -5,14 +5,14 @@ export const AMATSU_NAME = "Santuario de Amatsu";
 // Survivors gameplay unchanged. Variants borrow existing sprites (sprite field),
 // terrain/BGM reuse gl_knt01/louyang packs until native maps are imported.
 export const AMATSU_MONSTERS = [
-  { id: "amatsu_miyabi", name: "Muñeca Miyabi", sprite: "marionette", level: 84, hp: 5500, speed: 110, damage: 73, exp: 37, radius: 16 },
-  { id: "amatsu_firelock", name: "Mosquetero Esqueleto", sprite: "skel_archer", level: 85, hp: 6000, speed: 122, damage: 65, exp: 34, radius: 17, undead: true },
-  { id: "amatsu_shinobi", name: "Shinobi", sprite: "hyegun", level: 86, hp: 4800, speed: 158, damage: 59, exp: 31, radius: 15 },
-  { id: "amatsu_paper", name: "Papel Poseído", sprite: "the_paper", level: 87, hp: 4800, speed: 158, damage: 59, exp: 31, radius: 15 },
-  { id: "amatsu_hitodama", name: "Hitodama", sprite: "whisper", level: 88, hp: 4400, speed: 145, damage: 56, exp: 28, radius: 14 },
-  { id: "amatsu_tengu", name: "Tengu", sprite: "deviruchi", level: 87, hp: 4776800, speed: 118, damage: 211, exp: 2669, radius: 32, scale: 1.5, boss: "mini" },
-  { id: "amatsu_shinobi_master", name: "Maestro Shinobi", sprite: "hyegun", level: 88, hp: 5479200, speed: 110, damage: 221, exp: 3021, radius: 34, scale: 1.6, boss: "mini" },
-  { id: "amatsu_samurai_specter", name: "Espectro Samurái", sprite: "abysmal_knight", level: 88, hp: 10677500, speed: 114, damage: 253, exp: 7306, radius: 44, scale: 1.45, boss: "mvp", lootRolls: 2 },
+  { id: "amatsu_miyabi", name: "Muñeca Miyabi", sprite: "marionette", level: 81, hp: 5500, speed: 110, damage: 73, exp: 37, radius: 16 },
+  { id: "amatsu_firelock", name: "Mosquetero Esqueleto", sprite: "skel_archer", level: 82, hp: 6000, speed: 122, damage: 65, exp: 34, radius: 17, undead: true },
+  { id: "amatsu_shinobi", name: "Shinobi", sprite: "hyegun", level: 82, hp: 4800, speed: 158, damage: 59, exp: 31, radius: 15 },
+  { id: "amatsu_paper", name: "Papel Poseído", sprite: "the_paper", level: 83, hp: 4800, speed: 158, damage: 59, exp: 31, radius: 15 },
+  { id: "amatsu_hitodama", name: "Hitodama", sprite: "whisper", level: 84, hp: 4400, speed: 145, damage: 56, exp: 28, radius: 14 },
+  { id: "amatsu_tengu", name: "Tengu", sprite: "deviruchi", level: 83, hp: 4776800, speed: 118, damage: 211, exp: 2669, radius: 32, scale: 1.5, boss: "mini" },
+  { id: "amatsu_shinobi_master", name: "Maestro Shinobi", sprite: "hyegun", level: 84, hp: 5479200, speed: 110, damage: 221, exp: 3021, radius: 34, scale: 1.6, boss: "mini" },
+  { id: "amatsu_samurai_specter", name: "Espectro Samurái", sprite: "abysmal_knight", level: 84, hp: 10677500, speed: 114, damage: 253, exp: 7306, radius: 44, scale: 1.45, boss: "mvp", lootRolls: 2 },
 ];
 
 export const AMATSU_TRAITS = {

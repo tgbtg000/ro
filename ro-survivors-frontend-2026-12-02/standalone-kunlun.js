@@ -5,16 +5,16 @@ export const KUNLUN_NAME = "Cueva de Kunlun";
 // Survivors gameplay unchanged. Variants borrow existing sprites (sprite field),
 // terrain/BGM reuse prt_maze02/louyang packs until native maps are imported.
 export const KUNLUN_MONSTERS = [
-  { id: "kunlun_blood_butterfly", name: "Mariposa Sangrienta", sprite: "creamy", level: 88, hp: 5300, speed: 158, damage: 66, exp: 35, radius: 15 },
-  { id: "kunlun_peach_tree", name: "Melocotonero Viviente", sprite: "live_peach_tree", level: 89, hp: 9300, speed: 100, damage: 79, exp: 42, radius: 20 },
-  { id: "kunlun_zipper_bear", name: "Oso Cremallera", sprite: "bigfoot", level: 90, hp: 6800, speed: 122, damage: 72, exp: 38, radius: 17 },
-  { id: "kunlun_evil_cloud", name: "Ermitaño Nube Maligna", sprite: "elder", level: 91, hp: 6100, speed: 110, damage: 82, exp: 41, radius: 16 },
-  { id: "kunlun_leopard", name: "Leopardo", sprite: "cat_o_nine_tail", level: 92, hp: 5300, speed: 158, damage: 66, exp: 35, radius: 15 },
-  { id: "kunlun_fairy", name: "Hada", sprite: "sohee", level: 92, hp: 6100, speed: 110, damage: 82, exp: 41, radius: 16 },
-  { id: "kunlun_ginseng", name: "Ginseng", sprite: "mandragora", level: 92, hp: 4900, speed: 145, damage: 63, exp: 31, radius: 14 },
-  { id: "kunlun_evil_cloud_elder", name: "Gran Ermitaño Nube Maligna", sprite: "elder", level: 91, hp: 5350000, speed: 118, damage: 236, exp: 2990, radius: 32, scale: 1.5, boss: "mini" },
-  { id: "kunlun_ginseng_king", name: "Rey Ginseng", sprite: "mandragora", level: 92, hp: 6136700, speed: 110, damage: 247, exp: 3383, radius: 34, scale: 1.6, boss: "mini" },
-  { id: "gon_snake_lord", name: "Señor Serpiente Oscura", sprite: "dark_snake_lord", level: 92, hp: 11958700, speed: 114, damage: 283, exp: 8182, radius: 44, scale: 1.45, boss: "mvp", lootRolls: 2 },
+  { id: "kunlun_blood_butterfly", name: "Mariposa Sangrienta", sprite: "creamy", level: 84, hp: 5300, speed: 158, damage: 66, exp: 35, radius: 15 },
+  { id: "kunlun_peach_tree", name: "Melocotonero Viviente", sprite: "live_peach_tree", level: 85, hp: 9300, speed: 100, damage: 79, exp: 42, radius: 20 },
+  { id: "kunlun_zipper_bear", name: "Oso Cremallera", sprite: "bigfoot", level: 86, hp: 6800, speed: 122, damage: 72, exp: 38, radius: 17 },
+  { id: "kunlun_evil_cloud", name: "Ermitaño Nube Maligna", sprite: "elder", level: 86, hp: 6100, speed: 110, damage: 82, exp: 41, radius: 16 },
+  { id: "kunlun_leopard", name: "Leopardo", sprite: "cat_o_nine_tail", level: 87, hp: 5300, speed: 158, damage: 66, exp: 35, radius: 15 },
+  { id: "kunlun_fairy", name: "Hada", sprite: "sohee", level: 87, hp: 6100, speed: 110, damage: 82, exp: 41, radius: 16 },
+  { id: "kunlun_ginseng", name: "Ginseng", sprite: "mandragora", level: 87, hp: 4900, speed: 145, damage: 63, exp: 31, radius: 14 },
+  { id: "kunlun_evil_cloud_elder", name: "Gran Ermitaño Nube Maligna", sprite: "elder", level: 86, hp: 5350000, speed: 118, damage: 236, exp: 2990, radius: 32, scale: 1.5, boss: "mini" },
+  { id: "kunlun_ginseng_king", name: "Rey Ginseng", sprite: "mandragora", level: 87, hp: 6136700, speed: 110, damage: 247, exp: 3383, radius: 34, scale: 1.6, boss: "mini" },
+  { id: "gon_snake_lord", name: "Señor Serpiente Oscura", sprite: "dark_snake_lord", level: 87, hp: 11958700, speed: 114, damage: 283, exp: 8182, radius: 44, scale: 1.45, boss: "mvp", lootRolls: 2 },
 ];
 
 export const KUNLUN_TRAITS = {

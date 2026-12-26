@@ -1,20 +1,20 @@
 export const ABYSS_LAKE_ID = "abyss_lake";
 export const ABYSS_LAKE_NAME = "Lago del Abismo";
-export const ABYSS_LAKE_GEAR_SCORE = 790; // recommended gear score, levels 96-100
+export const ABYSS_LAKE_GEAR_SCORE = 790; // recommended gear score, levels 90-92
 
 // Chapter 3, stage 6 (tier 5). Monsters, gear and cards are taken from the
 // official Abyss Lake; the Survivors gameplay is unchanged. Terrain and BGM
 // reuse the sunken/sunken pack until a native map is imported.
 // Variants borrow existing sprites, like the Snow Festival monsters.
 export const ABYSS_LAKE_MONSTERS = [
-  { id: "abyss_lake_dragon_egg", name: "Dragon Egg", sprite: "peco_egg", level: 96, hp: 4600, speed: 0, damage: 60, exp: 32, radius: 16 },
-  { id: "abyss_lake_novus", name: "Novus", sprite: "petite", level: 96, hp: 6000, speed: 150, damage: 74, exp: 37, radius: 16 },
-  { id: "abyss_lake_acidus", name: "Acidus", sprite: "petite_sky", level: 97, hp: 8100, speed: 138, damage: 81, exp: 42, radius: 19 },
-  { id: "abyss_lake_ferus_gray", name: "Gray Ferus", sprite: "dragon_tail", level: 98, hp: 9900, speed: 126, damage: 88, exp: 48, radius: 21 },
-  { id: "abyss_lake_mimic", name: "Mimic", sprite: "mimic", level: 98, hp: 9200, speed: 124, damage: 83, exp: 44, radius: 19 },
-  { id: "abyss_lake_ferus_red", name: "Red Ferus", sprite: "dragon_tail", level: 99, hp: 5992000, speed: 130, damage: 264, exp: 3348, radius: 32, scale: 1.5, boss: "mini" },
-  { id: "abyss_lake_hydrolancer", name: "Hydrolancer", sprite: "strouf", level: 99, hp: 6696900, speed: 122, damage: 271, exp: 3525, radius: 34, scale: 1.6, boss: "mini" },
-  { id: "abyss_lake_detale", name: "Detale", sprite: "petite_sky", level: 100, hp: 13746300, speed: 118, damage: 321, exp: 9517, radius: 46, scale: 2.2, boss: "mvp", lootRolls: 2 },
+  { id: "abyss_lake_dragon_egg", name: "Dragon Egg", sprite: "peco_egg", level: 90, hp: 4600, speed: 0, damage: 60, exp: 32, radius: 16 },
+  { id: "abyss_lake_novus", name: "Novus", sprite: "petite", level: 90, hp: 6000, speed: 150, damage: 74, exp: 37, radius: 16 },
+  { id: "abyss_lake_acidus", name: "Acidus", sprite: "petite_sky", level: 90, hp: 8100, speed: 138, damage: 81, exp: 42, radius: 19 },
+  { id: "abyss_lake_ferus_gray", name: "Gray Ferus", sprite: "dragon_tail", level: 91, hp: 9900, speed: 126, damage: 88, exp: 48, radius: 21 },
+  { id: "abyss_lake_mimic", name: "Mimic", sprite: "mimic", level: 91, hp: 9200, speed: 124, damage: 83, exp: 44, radius: 19 },
+  { id: "abyss_lake_ferus_red", name: "Red Ferus", sprite: "dragon_tail", level: 92, hp: 5992000, speed: 130, damage: 264, exp: 3348, radius: 32, scale: 1.5, boss: "mini" },
+  { id: "abyss_lake_hydrolancer", name: "Hydrolancer", sprite: "strouf", level: 92, hp: 6696900, speed: 122, damage: 271, exp: 3525, radius: 34, scale: 1.6, boss: "mini" },
+  { id: "abyss_lake_detale", name: "Detale", sprite: "petite_sky", level: 92, hp: 13746300, speed: 118, damage: 321, exp: 9517, radius: 46, scale: 2.2, boss: "mvp", lootRolls: 2 },
 ];
 
 export const ABYSS_LAKE_TRAITS = {
