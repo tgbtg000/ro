@@ -167,6 +167,16 @@ export function createWikiLibrary(data) {
     louyang:t("向節慶主持人出發。擊敗白素貞後有機會遇到稀有頭目。","Depart with the Festival Host. A rare boss can appear after White Lady."),
     xmas:t("向聖誕老人出發。冰面會滑行，雪盲時靠近亮著的聖誕樹或花圈。","Depart with Santa. Watch for slippery ice. Approach lit trees or wreaths to clear snow blindness."),
     sphinx:t("第三章第一關。阿努比斯 5 分、米洛斯 9 分、法老王 14 分出場。","Chapter 3 begins. Anubis at 5:00, Minorous at 9:00, Pharaoh at 14:00."),
+    orc_dungeon:t("第三章第2關。獸人女士 5 分、獸人英雄 9 分、獸人酋長 14 分出場。","Chapter 3 stage 2. Orc Lady at 5:00, Orc Hero at 9:00, Orc Lord at 14:00."),
+    comodo_cave:t("第三章第3關。米杜沙女王 5 分、鐘乳石巨人 9 分、塔奧群卡 14 分出場。","Chapter 3 stage 3. Medusa Queen at 5:00, Stalactic King at 9:00, Tao Gunka at 14:00."),
+    amatsu:t("第三章第4關。天狗 5 分、忍者頭目 9 分、怨靈武士 14 分出場。","Chapter 3 stage 4. Tengu at 5:00, Shinobi Master at 9:00, Samurai Specter at 14:00."),
+    kunlun:t("第三章第5關。惡雲仙人長老 5 分、人蔘精王 9 分、墨蛇君 14 分出場。","Chapter 3 stage 5. Evil Cloud Elder at 5:00, Ginseng King at 9:00, Dark Snake Lord at 14:00."),
+    einbroch_mine:t("第三章第6關。溫古力安特 5 分、礦坑監工 9 分、RSX-0806 14 分出場。","Chapter 3 stage 6. Ungoliant at 5:00, Mine Overseer at 9:00, RSX-0806 at 14:00."),
+    abyss_lake:t("第三章第7關。紅俄希托斯 5 分、三頭龍 9 分、迪塔勒泰晤勒斯 14 分出場。","Chapter 3 stage 7. Red Ferus at 5:00, Hydrolancer at 9:00, Detale at 14:00."),
+    ice_cave:t("第三章第8關。蓋俄斯提長老 5 分、冰巨人之王 9 分、冰暴騎士克圖拉 14 分出場。","Chapter 3 stage 8. Elder Gazeti at 5:00, Ice Titan King at 9:00, Ktullanux at 14:00."),
+    thor_volcano:t("第三章第9關。拜洛格隊長 5 分、劍守護者領主 9 分、伊芙利特 14 分出場。","Chapter 3 stage 9. Byorgue Captain at 5:00, Sword Guardian Lord at 9:00, Ifrit at 14:00."),
+    nameless:t("第三章第10關。行妖術者 5 分、墮落大神官悉潘 9 分、別西卜 14 分出場。","Chapter 3 stage 10. Necromancer at 5:00, Fallen Bishop Hibram at 9:00, Beelzebub at 14:00."),
+    odin_temple:t("第三章第11關。方體惡魔長老 5 分、巴基力 9 分、蘭特克力斯 14 分出場。","Chapter 3 stage 11. Elder Skeggiold at 5:00, Valkyrie at 9:00, Randgris at 14:00."),
   };
   function mapCard(s,indexing) {
     const supportsParty = PARTY_STAGES.includes(s.id), supportsQuick = QUICK_PARTY_STAGES.includes(s.id);

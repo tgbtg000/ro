@@ -31,12 +31,25 @@ export function hasThirdJob(character) {
   const next = thirdJobFor(character);
   return !!next && character.thirdJob === next.id;
 }
+// Third-job story requirements (LO server): advanced job + Job Lv 50 +
+// clear Chapter 3 Sphinx and Orc Dungeon to unlock the third-job story
+// stage (third_story, modelled on the 2nd-job castle stage); clearing that
+// stage grants the third job in its ending.
+export function thirdJobRequirements(character) {
+  const mvps = character?.mvpsDefeated ?? [];
+  const cleared = character?.stagesCleared ?? [];
+  return {
+    advanced: !!thirdJobFor(character),
+    jobLevel: (character?.jobLevel ?? 0) >= 50,
+    sphinx: mvps.includes("pharaoh") || cleared.includes("sphinx"),
+    orcDungeon: mvps.includes("orc_dungeon_lord") || cleared.includes("orc_dungeon"),
+    story: cleared.includes("third_story"),
+  };
+}
 export function canThirdJob(character) {
-  if (!character || character.thirdJob || !thirdJobFor(character)) return false;
-  if ((character.jobLevel ?? 0) < 50) return false;
-  const mvps = character.mvpsDefeated ?? [];
-  const cleared = character.stagesCleared ?? [];
-  return mvps.includes("pharaoh") || cleared.includes("sphinx");
+  if (!character || character.thirdJob) return false;
+  const req = thirdJobRequirements(character);
+  return req.advanced && req.jobLevel && req.sphinx && req.orcDungeon && req.story;
 }
 
 const SKILLS = [
@@ -132,8 +145,8 @@ const SKILLS = [
     cast({ heal }) { heal(0.22); } },
   { id: "third_high_heal", job: "arch_bishop", source: "AB_HIGHNESSHEAL", icon: "pr_lexaeterna", name: ["Highness Heal", "高等治癒術"], description: ["Restore HP with Highness Heal and share healing with nearby party members.", "以「高等治癒術」回復生命，並與附近隊友分享治療。"], type: "aoe", tags: ["magic", "holy"], range: 420, radius: 130, healing: true, self: true, allowWithoutEnemy: true, cooldown: 10, color: 0xffe9a8, sound: "ef_blessing",
     cast({ heal }) { heal(0.22); } },
-  { id: "third_clementia", job: "arch_bishop", source: "AB_CLEMENTIA", icon: "hp_manarecharge", name: ["Clementia", "慈悲祝福"], description: ["Empower yourself with Clementia: damage and haste up for a while.", "施展「慈悲祝福」，一段時間內傷害與加速提升。"], type: "buff", tags: ["magic", "holy"], range: 420, self: true, allowWithoutEnemy: true, duration: 12, cooldown: 16, color: 0xffe9a8, sound: "ef_blessing",
-    cast({ buff }) { buff({ damage: 0.18, haste: 12 }); } },
+  { id: "third_benedictio", job: "arch_bishop", source: "AB_BENEDICTIO", icon: "hp_manarecharge", name: ["Benedictio", "聖之祈福"], description: ["Bless the ground around you with Benedictio, damaging nearby enemies.", "以「聖之祈福」祝福自身周圍的地面，傷害附近敵人。"], type: "aoe", tags: ["magic", "area", "aura", "holy"], range: 200, radius: 150, self: true, allowWithoutEnemy: true, damage: 110, cooldown: 8, color: 0xffe9a8, sound: "ef_blessing",
+    cast({ point, area }) { area(point, () => 1); } },
   { id: "third_epiclesis", job: "arch_bishop", source: "AB_EPICLESIS", icon: "pr_gloria", name: ["Epiclesis", "生命之樹"], description: ["Leave a lingering Epiclesis field that pulses four times.", "留下「生命之樹」領域，每 0.6 秒造成一次傷害，共四次。"], type: "zone", tags: ["magic", "area", "ground", "persistent", "holy"], range: 420, radius: 130, ground: true, damage: 38, cooldown: 12, color: 0xffe9a8, sound: "ef_blessing",
     cast({ point, field }) { field(point, 4, 0.6, 1, {}); } },
   { id: "third_gate_of_hell", job: "sura", source: "SR_GATEOFHELL", icon: "ch_chaincrush", name: ["Gate of Hell", "地獄之門"], description: ["Strike one target three times with Gate of Hell.", "以「地獄之門」對目標連續攻擊三次。"], type: "single", tags: ["physical", "single", "neutral"], range: 300, damage: 165, cooldown: 12, color: 0xf2d38a, sound: "hit_sword",
@@ -198,15 +211,118 @@ const SKILLS = [
     cast({ buff }) { buff({ damage: 0.18, haste: 12 }); } },
 ];
 
-const byId = new Map(SKILLS.map(skill => [skill.id, skill]));
-SKILLS.forEach((skill, index) => {
-  const within = SKILLS.filter(s => s.job === skill.job).indexOf(skill);
-  skill.branch = Math.floor(within / 2);
-  skill.row = within % 2;
+// Third-job specialization branches (LO server): like the second-job talent
+// trees, each third job splits its six skills into two branches of three and
+// the player picks only ONE branch (character.thirdBranch: 0 or 1). Only the
+// chosen branch's skills enter the expedition card pool and only its mastery
+// nodes can be invested. Resetting costs Kafra points, like spec reset.
+export const THIRD_BRANCHES = Object.freeze({
+  rune_knight: [
+    { en: "Dragon Charge", zh: "龍騎衝鋒", skills: ["third_dragon_breath", "third_hundred_spears", "third_crush_strike"] },
+    { en: "Rune Blade", zh: "盧恩劍術", skills: ["third_wind_cutter", "third_ignition_break", "third_enchant_blade"] },
+  ],
+  royal_guard: [
+    { en: "Holy Spear", zh: "聖槍突擊", skills: ["third_overbrand", "third_cannon_spear", "third_pinpoint_attack"] },
+    { en: "Guardian Light", zh: "守護聖光", skills: ["third_earth_drive", "third_shield_spell", "third_ray_of_genesis"] },
+  ],
+  warlock: [
+    { en: "Elemental Burst", zh: "元素爆發", skills: ["third_crimson_rock", "third_chain_lightning", "third_comet"] },
+    { en: "Arcane Field", zh: "奧術領域", skills: ["third_frost_misty", "third_earth_strain", "third_radius"] },
+  ],
+  sorcerer: [
+    { en: "Elemental Field", zh: "元素領域", skills: ["third_diamond_dust", "third_earth_grave", "third_cloud_kill"] },
+    { en: "Psychic Enchant", zh: "念力附魔", skills: ["third_psychic_wave", "third_varetyr_spear", "third_striking"] },
+  ],
+  ranger: [
+    { en: "Sniping", zh: "狙擊", skills: ["third_arrow_storm", "third_aimed_bolt", "third_camouflage"] },
+    { en: "Traps", zh: "陷阱", skills: ["third_cluster_bomb", "third_firing_trap", "third_electric_shocker"] },
+  ],
+  minstrel: [
+    { en: "Battle Performance", zh: "演奏攻擊", skills: ["third_metallic_sound", "third_reverberation", "third_severe_rainstorm"] },
+    { en: "Support Songs", zh: "樂章支援", skills: ["third_gloomy_day", "third_song_of_mana", "third_dance_with_warg"] },
+  ],
+  wanderer: [
+    { en: "Support Dance", zh: "舞蹈支援", skills: ["third_swing_dance", "third_wa_gloomy_day", "third_moonlight_serenade"] },
+    { en: "Battle Performance", zh: "演奏攻擊", skills: ["third_wa_metallic_sound", "third_wa_reverberation", "third_wa_severe_rainstorm"] },
+  ],
+  arch_bishop: [
+    { en: "Judgement", zh: "審判", skills: ["third_judex", "third_adoramus", "third_epiclesis"] },
+    { en: "Mercy Healing", zh: "慈悲治療", skills: ["third_renovatio", "third_high_heal", "third_benedictio"] },
+  ],
+  sura: [
+    { en: "Burst Combo", zh: "爆發連擊", skills: ["third_gate_of_hell", "third_tiger_cannon", "third_rampage_blaster"] },
+    { en: "Ki Control", zh: "氣功控制", skills: ["third_sky_net_blow", "third_earth_shaker", "third_gentle_touch"] },
+  ],
+  guillotine_cross: [
+    { en: "Execution", zh: "斬首", skills: ["third_cross_impact", "third_rolling_cutter", "third_cross_ripper_slasher"] },
+    { en: "Shadow Poison", zh: "暗影毒術", skills: ["third_dark_illusion", "third_poisonous_weapon", "third_venom_impress"] },
+  ],
+  shadow_chaser: [
+    { en: "Fatal Strike", zh: "致命突襲", skills: ["third_fatal_menace", "third_triangle_shot", "third_feint_bomb"] },
+    { en: "Shadow Trickery", zh: "暗影詭計", skills: ["third_bloody_lust", "third_deadly_infection", "third_invisibility"] },
+  ],
+  mechanic: [
+    { en: "Heavy Firepower", zh: "重裝火力", skills: ["third_arms_cannon", "third_power_swing", "third_flame_launcher"] },
+    { en: "Mobile Axe", zh: "機動斧術", skills: ["third_axe_tornado", "third_cold_slower", "third_acceleration"] },
+  ],
+  genetic: [
+    { en: "Cart Combat", zh: "手推車戰鬥", skills: ["third_cart_cannon", "third_fire_expansion", "third_cart_boost"] },
+    { en: "Plants and Poison", zh: "植物毒藥", skills: ["third_thorn_wall", "third_hells_plant", "third_crazy_weed"] },
+  ],
 });
+export function thirdBranchesFor(thirdJobId) {
+  return THIRD_BRANCHES[thirdJobId] ?? [];
+}
+export function validThirdBranch(branch) {
+  return branch === 0 || branch === 1;
+}
+export function thirdBranchOf(character) {
+  return hasThirdJob(character) && validThirdBranch(character.thirdBranch) ? character.thirdBranch : null;
+}
+
+const byId = new Map(SKILLS.map(skill => [skill.id, skill]));
+for (const [job, branches] of Object.entries(THIRD_BRANCHES)) {
+  branches.forEach((branch, branchIndex) => {
+    branch.skills.forEach((id, row) => {
+      const skill = byId.get(id);
+      skill.thirdBranch = branchIndex;
+      skill.branch = branchIndex;
+      skill.row = row;
+    });
+  });
+}
 export const isThirdSkill = id => byId.has(id);
 export function thirdSkillsFor(character) {
-  return hasThirdJob(character) ? SKILLS.filter(skill => skill.job === character.thirdJob) : [];
+  const branch = thirdBranchOf(character);
+  if (branch === null) return [];
+  return SKILLS.filter(skill => skill.job === character.thirdJob && skill.thirdBranch === branch);
+}
+// Skill-card presentation (LO server): third-job skills are shown like a
+// route skill list — job route, stage 3, six skills, each card carrying
+// base cooldown, base damage, tags and its upgrade effect. All six are
+// always previewable; branch choice only locks which three can be learned.
+export const THIRD_SKILL_STAGE = 3;
+export function thirdSkillUpgrade(skill) {
+  if (skill.healing) return ["Healing +16% per level.", "每級治療 +16%。"];
+  if (skill.type === "buff") return ["Duration and effect grow per level.", "每級持續時間與效果提升。"];
+  return ["Damage +16% per level.", "每級傷害 +16%。"];
+}
+export function thirdSkillCards(thirdJobId) {
+  const next = Object.values(THIRD_JOBS).find(entry => entry.id === thirdJobId);
+  if (!next) return null;
+  return {
+    route: [next.job, next.advanced, next.id],
+    stage: THIRD_SKILL_STAGE,
+    job: next,
+    branches: thirdBranchesFor(thirdJobId).map((branch, index) => ({
+      ...branch, index,
+      skills: branch.skills.map(id => byId.get(id)).map(skill => ({
+        id: skill.id, icon: skill.icon, name: skill.name, description: skill.description,
+        baseCooldown: skill.cooldown, baseDamage: skill.damage ?? null,
+        tags: skill.tags, upgrade: thirdSkillUpgrade(skill), branch: index,
+      })),
+    })),
+  };
 }
 export function thirdSkillsPreview(thirdJobId) {
   return SKILLS.filter(skill => skill.job === thirdJobId);
@@ -224,7 +340,7 @@ export function registerThirdJobTalents(registry, jobs, text) {
       const ward = skill.type === "buff";
       const id = talentId(skill);
       registry[id] = {
-        id, job, advanced: true, third: true, branch: skill.branch, row: skill.row, col: column,
+        id, job, advanced: true, third: true, thirdBranch: skill.thirdBranch, branch: skill.branch, row: skill.row, col: column,
         icon: skill.icon, maxRank: 5,
         get name() { return text(...skill.name); },
         mod: { skill: skill.id, per: ward ? { duration: 0.1, cd: 0.03 } : { dmg: 0.08, cd: 0.03 } },
