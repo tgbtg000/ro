@@ -96,15 +96,96 @@
     doc.body.appendChild(bar);
   }
 
+  // 語言：LO 伺服器預設繁體中文。玩家已手動選過語言（settings 有 lang）就不覆蓋；
+  // 沒選過時把預設寫進 settings，主程式載入後就會用繁中（其偵測 zh→zh-TW 本來正確，
+  // 截圖的西班牙文是主程式還沒跑完前的靜態 HTML，所以下面也先把靜態文字翻好）。
+  var wantZh = true;
+  try {
+    var rawSettings = localStorage.getItem('ro-survivors:settings');
+    var settings = rawSettings ? JSON.parse(rawSettings) : null;
+    if (settings && settings.lang) {
+      wantZh = settings.lang === 'zh-TW';
+    } else {
+      settings = settings || {};
+      settings.lang = 'zh-TW';
+      localStorage.setItem('ro-survivors:settings', JSON.stringify(settings));
+    }
+  } catch (e) {}
+
+  var ZH_TEXT = {
+    'Geffen te espera': '吉芬等著你',
+    'Invitado': '訪客',
+    'Entrar': '登入',
+    'Crear cuenta': '註冊帳號',
+    'Registro': '註冊',
+    'Cargando…': '載入中…',
+    'Partida en la nube': '雲端存檔',
+    'Salir': '登出',
+    'Usuario': '帳號',
+    'Contraseña': '密碼',
+    'Novedades': '更新紀錄',
+    'Talentos': '天賦',
+    'Elige job, empuña tu arma y aguanta la horda. Sin descargas.': '選擇職業，拿起武器，擋下怪潮。免下載。',
+    'Tus personajes y su equipo se guardan en tu cuenta.': '你的角色與裝備會存在帳號裡。',
+    'A comerciar en la plaza y a jugar con tus personajes desde cualquier sitio.': '在廣場交易，隨時隨地用你的角色遊玩。'
+  };
+
+  function localizeStatic() {
+    if (!wantZh) return;
+    var nodes = doc.querySelectorAll('#splash .ro-title, #splash button, #splash .sp-feat, #sp-top button, #sp-top a');
+    nodes.forEach(function (node) {
+      // 只翻純文字節點，避免動到圖示等子元素
+      node.childNodes.forEach(function (child) {
+        if (child.nodeType === 3) {
+          var key = child.textContent.trim();
+          if (ZH_TEXT[key]) child.textContent = child.textContent.replace(key, ZH_TEXT[key]);
+        }
+      });
+    });
+  }
+
+  // 「今日更新」保底：主程式沒在 8 秒內填好清單，就顯示 LO 伺服器更新內容，不無限讀取。
+  function todayFallback() {
+    var status = doc.querySelector('[data-sp-today-status]');
+    var list = doc.querySelector('[data-sp-today-list]');
+    var section = doc.getElementById('sp-today');
+    if (!status || !list || !list.hidden) return; // 主程式已填好
+    var items = [
+      '第三章第一關「獅身人面像地下密穴」開放，法老王於 14 分鐘出場',
+      '三轉 13 職開放，每職 6 招技能，含正服外觀與專屬光環',
+      '註冊帳號不用信箱，直接打帳號密碼即可',
+      '所有卡片掉落率 50%'
+    ];
+    list.innerHTML = items.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+    list.hidden = false;
+    status.hidden = true;
+    if (section) section.setAttribute('aria-busy', 'false');
+  }
+
+  // 載入按鈕保底：25 秒還沒載入完成，改成可點的重新整理，不讓玩家卡在 Cargando。
+  function playWatchdog() {
+    var btn = doc.getElementById('sp-play');
+    if (!btn || !btn.disabled) return;
+    var label = btn.querySelector('span');
+    if (label) label.textContent = wantZh ? '載入逾時，點此重新整理' : 'Loading timed out, tap to reload';
+    btn.disabled = false;
+    btn.addEventListener('click', function () { location.reload(); }, { once: true });
+  }
+
   function init() {
     applyBranding();
+    localizeStatic();
     addThemeButton();
     // 遊戲切換語言時會重寫標題文字，定期把伺服器品牌套回去。
-    setInterval(applyBranding, 1500);
-    fetch('lo-notice.json?t=' + Date.now(), { cache: 'no-store' })
+    setInterval(function () { applyBranding(); localizeStatic(); }, 1500);
+    setTimeout(todayFallback, 8000);
+    setTimeout(playWatchdog, 25000);
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 5000) : null;
+    fetch('lo-notice.json?t=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) { if (data && data.text) showNotice(String(data.text)); })
-      .catch(function () {});
+      .then(function (data) { if (timer) clearTimeout(timer); if (data && data.text) showNotice(String(data.text)); })
+      .catch(function () { if (timer) clearTimeout(timer); });
   }
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);
