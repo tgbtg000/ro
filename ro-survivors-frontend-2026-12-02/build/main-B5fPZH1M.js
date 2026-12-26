@@ -10238,6 +10238,20 @@ function loMailUnread(){try{return loMailbox(Pt()).filter(m=>!m.read).length}cat
 // Plaza/south-gate alert is only set when the town is built; re-apply it
 // whenever mail is read/claimed/deleted so the "!" clears immediately.
 function loMailRefreshAlert(){try{ce?.setNpcAlert?.("lomailbox",loMailUnread()>0)}catch{}}
+// GM mail: poll lo-gm-mail.json so a letter sent while logged in pops the "!" immediately.
+let loGmMailBusy=false;
+function loGmToast(){try{let t=document.getElementById("lo-gm-mail-toast");if(!t){t=document.createElement("div");t.id="lo-gm-mail-toast";t.style.cssText="position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:10000;background:#fff8e1;color:#5d4300;border:2px solid #f2b705;border-radius:12px;padding:10px 18px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3)";document.body.appendChild(t)}t.textContent="✉ 新郵件！去郵件箱領取";t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",6000)}catch{}}
+async function loGmMailCheck(){if(loGmMailBusy||document.hidden)return;loGmMailBusy=true;try{
+ const names=Tn().map(c=>c.name);if(!names.length)return;
+ const r=await fetch(new URL("../lo-gm-mail.json?t="+Date.now(),import.meta.url),{cache:"no-store"});if(!r.ok)return;
+ const list=await r.json();if(!Array.isArray(list))return;
+ const stash=Pt(),mails=loMailbox(stash);let added=false;
+ for(const m of list){if(!m||!m.id||mails.some(x=>x.id===m.id))continue;if(m.to&&!names.includes(m.to))continue;
+  mails.unshift({id:m.id,from:m.from||"GM",title:m.title||"GM 郵件",body:m.body||"",date:m.date||new Date().toISOString().slice(0,10),attach:m.attach||null,read:false,claimed:false});added=true}
+ if(added){Yo(stash);loMailRefreshAlert();loGmToast()}
+}catch{}finally{loGmMailBusy=false}}
+setInterval(loGmMailCheck,8000);setTimeout(loGmMailCheck,3000);
+
 function openMailbox(characterId,onBack){
   let overlay=document.getElementById("lo-mailbox-overlay");
   if(!overlay){overlay=document.createElement("div");overlay.id="lo-mailbox-overlay";
@@ -10250,7 +10264,7 @@ function openMailbox(characterId,onBack){
     if(!sel||!mails.find(m=>m.id===sel))sel=mails[0]?.id??null;
     const cur=mails.find(m=>m.id===sel);
     if(cur&&!cur.read){cur.read=true;Yo(stash)}
-    const attachText=m=>{if(!m.attach)return"";const parts=[];if(m.attach.kafra)parts.push(`卡普拉點數 ×${m.attach.kafra}`);for(const[id,n]of Object.entries(m.attach.materials??{}))parts.push(`${Number(id)===95141?"防爆卷":"道具"+id} ×${n}`);return parts.join("、")};
+    const attachText=m=>{if(!m.attach)return"";const parts=[];if(m.attach.kafraFull)parts.push("卡普拉點數全滿");else if(m.attach.kafra)parts.push(`卡普拉點數 ×${m.attach.kafra}`);for(const[id,n]of Object.entries(m.attach.materials??{}))parts.push(`${Number(id)===95141?"防爆卷":"道具"+id} ×${n}`);return parts.join("、")};
     overlay.innerHTML=`<div class="ro-window" style="background:#eef4fc;color:#1d2b45;border-radius:14px;width:min(640px,94vw);max-width:94vw;max-height:86dvh;display:flex;flex-direction:column;overflow:hidden;font-family:inherit;box-shadow:0 12px 40px rgba(0,0,0,.35)">
       <div class="ro-title" style="background:linear-gradient(#7fb2e5,#4a7fc1);color:#fff;padding:12px 18px;font-weight:700">✉ 郵件箱 ${mails.filter(m=>!m.read).length?`(${mails.filter(m=>!m.read).length} 未讀)`:""}</div>
       <div style="display:flex;min-height:0;flex:1">
@@ -10273,7 +10287,7 @@ function openMailbox(characterId,onBack){
     overlay.querySelectorAll("[data-mail]").forEach(b=>b.onclick=()=>{sel=b.dataset.mail;const st2=Pt(),mm=loMailbox(st2).find(m=>m.id===sel);if(mm&&!mm.read){mm.read=true;Yo(st2)}render()});
     const claim=overlay.querySelector("#lo-mail-claim");
     if(claim)claim.onclick=()=>{const st2=Pt(),mm=loMailbox(st2).find(m=>m.id===sel);if(!mm||mm.claimed||!mm.attach)return;
-      st2.kafra=(st2.kafra??0)+(mm.attach.kafra??0);
+      st2.kafra=mm.attach.kafraFull?999999999:(st2.kafra??0)+(mm.attach.kafra??0);
       st2.materials={...(st2.materials??{})};for(const[id,n]of Object.entries(mm.attach.materials??{}))st2.materials[id]=(st2.materials[id]??0)+n;
       mm.claimed=true;mm.read=true;Yo(st2);render()};
     const del=overlay.querySelector("#lo-mail-delete");
