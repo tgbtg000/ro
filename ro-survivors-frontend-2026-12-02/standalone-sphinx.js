@@ -43,13 +43,13 @@ export const SPHINX_STAGE = {
 // New Chapter 3 gear (custom IDs, icons borrowed in the manifest).
 export const SPHINX_GEAR = {
   zerom: [{ id: 95125, rate: 12 }, { id: 95124, rate: 8 }],
-  requiem: [{ id: 95123, rate: 15 }, { id: 95126, rate: 8 }],
+  requiem: [{ id: 95123, rate: 15 }, { id: 95136, rate: 10 }, { id: 95126, rate: 8 }],
   sphinx_matyr: [{ id: 95125, rate: 18 }, { id: 95124, rate: 10 }],
-  sphinx_mimic: [{ id: 95126, rate: 20 }, { id: 95124, rate: 12 }],
-  pasana: [{ id: 95122, rate: 20 }, { id: 95123, rate: 12 }],
-  anubis: [{ id: 95122, rate: 150 }, { id: 95126, rate: 100 }],
-  minorous: [{ id: 95123, rate: 150 }, { id: 95124, rate: 100 }],
-  pharaoh: [{ id: 95121, rate: 250 }, { id: 95126, rate: 200 }, { id: 95122, rate: 150 }],
+  sphinx_mimic: [{ id: 95126, rate: 20 }, { id: 95133, rate: 12 }, { id: 95124, rate: 12 }],
+  pasana: [{ id: 95122, rate: 20 }, { id: 95135, rate: 12 }, { id: 95123, rate: 12 }],
+  anubis: [{ id: 95122, rate: 150 }, { id: 95134, rate: 120 }, { id: 95138, rate: 100 }, { id: 95126, rate: 100 }],
+  minorous: [{ id: 95123, rate: 150 }, { id: 95132, rate: 120 }, { id: 95137, rate: 100 }, { id: 95124, rate: 100 }],
+  pharaoh: [{ id: 95121, rate: 250 }, { id: 95131, rate: 200 }, { id: 95126, rate: 200 }, { id: 95122, rate: 150 }],
 };
 
 const names = {

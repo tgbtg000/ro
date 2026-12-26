@@ -75,9 +75,9 @@ const partyStages = new Set(PARTY_STAGES);
 const challengeStages = new Set(["geffen","goblin_camp","goblin_throne",...extraExpeditions]);
 const challengeKeys = ["bossUp","revenge","totem","caster"];
 // Native party difficulty ceilings (solo allows higher values).
-export const PARTY_DIFF_LIMITS = Object.freeze({count:3,damage:1.5,hp:2,speed:1.5,events:2});
-// Battle speed multipliers the leader may choose (matches the solo x1/x2/x3 picker).
-export const PARTY_PACES = Object.freeze([1,2,3]);
+export const PARTY_DIFF_LIMITS = Object.freeze({count:20,damage:20,hp:20,speed:20,events:20});
+// Battle speed multipliers the leader may choose (matches the solo x1-x5 picker).
+export const PARTY_PACES = Object.freeze([1,2,3,4,5]);
 export const partyStageAllowed = stage => typeof stage === "string" && partyStages.has(stage);
 // The world boss (Maya in Ant Hell, standalone-world-boss.js) can be hunted as a
 // party. It is not an expedition stage: its trip always says world: 1 and runs at
