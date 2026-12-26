@@ -48,17 +48,35 @@ async function verifiedResponse(url, expected) {
   throw new Error('Stale deployment: ' + url);
 }
 
+// Reuse unchanged files from the previous version's caches: an entry whose
+// stored bytes still match the new hash needs no network at all, so an update
+// only downloads the files that actually changed instead of the whole shell.
+async function reusedResponse(url, hash, previous) {
+  if (!hash) return null;
+  for (const cache of previous) {
+    const hit = await cache.match(url, { ignoreVary: true }).catch(() => undefined);
+    if (hit && hit.status === 200 && await matchesHash(hit, hash).catch(() => false)) return hit;
+  }
+  return null;
+}
+
 async function precache() {
   const shell = await caches.open(SHELL);
   const assets = await caches.open(ASSETS);
+  const previous = [];
+  for (const name of await caches.keys()) {
+    if (name.startsWith('ro-') && name !== SHELL && name !== ASSETS && name !== FONTS) {
+      previous.push(await caches.open(name));
+    }
+  }
   let next = 0;
-  await Promise.all(Array.from({ length: Math.min(4, PRECACHE.length) }, async () => {
+  await Promise.all(Array.from({ length: Math.min(8, PRECACHE.length) }, async () => {
     while (next < PRECACHE.length) {
       const [url, size, hash] = PRECACHE[next++];
       // Original-file fallback requires a network. Never replace a working
       // offline version until the entire startup set has been stored.
       const cache = url.startsWith('assets/') ? assets : shell;
-      const response = await verifiedResponse(url, hash);
+      const response = await reusedResponse(url, hash, previous) || await verifiedResponse(url, hash);
       await cache.put(url, response);
       loaded += size;
       void report(false);
