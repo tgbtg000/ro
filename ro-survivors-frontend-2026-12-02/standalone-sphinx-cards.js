@@ -12,8 +12,8 @@ export function registerSphinxCards(define, { vit, str, flee, speed, reduction, 
     ))(.15),
   ]);
   define(95112, "requiem", "armor", [vit(2), maxHpPct(.05)]);
-  define(95113, "matyr", "shoes", [speed(.05)]);
-  define(95114, "mimic", "garment", [flee(.03), zeny(.15)]);
+  define(95113, "sphinx_matyr", "shoes", [speed(.05)]);
+  define(95114, "sphinx_mimic", "garment", [flee(.03), zeny(.15)]);
   define(95115, "pasana", "shield", [reduction(.03)]);
   define(95116, "minorous", "headgear", [str(3)]);
   define(95117, "anubis", "weapon", [
