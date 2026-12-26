@@ -3275,13 +3275,14 @@ function rememberExpeditionStage(character, stageId) {
   character.lastExpeditionStage = saved.lastExpeditionStage = stage.id;
   sd(characters);
 }
-// Keep the chapter boundary after Goblin Throne even when a party filter
-// omits stages from the display order.
+// Keep the chapter boundaries after Goblin Throne (Ch.1) and Knights Hall
+// (Ch.2) even when a party filter omits stages from the display order.
+// New stages appended after Knights Hall (sphinx onward) land in Ch.3.
 function expeditionPages(only) {
   const pages = [[]];
   for (const stage of stageMenu) {
     if (only ? only.has(stage.id) : !stage.season) pages.at(-1).push(We.indexOf(stage));
-    if (stage.id === "goblin_throne") pages.push([]);
+    if (stage.id === "goblin_throne" || stage.id === KNIGHTS_ID) pages.push([]);
   }
   return pages.filter(page => page.length);
 }
