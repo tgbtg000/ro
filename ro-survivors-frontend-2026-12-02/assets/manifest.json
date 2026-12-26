@@ -13459,27 +13459,27 @@
     },
     "95121": {
       "name": "Staff of Pharaoh",
-      "image": "items/1648.png"
+      "icon": "items/1648.png"
     },
     "95122": {
       "name": "Guardian Shield",
-      "image": "items/2114.png"
+      "icon": "items/2114.png"
     },
     "95123": {
       "name": "Nile Robe",
-      "image": "items/2329.png"
+      "icon": "items/2329.png"
     },
     "95124": {
       "name": "Desert Cloak",
-      "image": "items/2509.png"
+      "icon": "items/2509.png"
     },
     "95125": {
       "name": "Desert Boots",
-      "image": "items/2411.png"
+      "icon": "items/2411.png"
     },
     "95126": {
       "name": "Eye of Horus",
-      "image": "items/2615.png"
+      "icon": "items/2615.png"
     }
   },
   "cards": {
