@@ -343,19 +343,19 @@ export function thirdSkillsPreview(thirdJobId) {
 }
 const talentId = skill => `${skill.id}.mastery`;
 
-// Third-job branch talent tree (LO server): 18 passive nodes per branch plus
-// the two skill-mastery nodes = 20 nodes per column, laid out in 12 tier rows
+// Third-job branch talent tree (LO server): 21 passive nodes per branch plus
+// the two skill-mastery nodes = 23 nodes per column, laid out in 12 tier rows
 // (5/10/15/.../55 points) with prerequisite chains, like a full talent tree.
 // p0-p3 keep their original ids/effects so existing saves keep their points.
 // Branch total is 70 (2 skill masteries x5 + 60 passive ranks) = 3rd-job pool.
 export const THIRD_PASSIVES = Object.freeze([
-  { en: "Damage Mastery", zh: "傷害精通", iconSkill: 0, maxRank: 7, row: 1, col: 0, per: { dmg: 0.02 }, label: ["Branch skill damage +2% per level.", "支線技能傷害每級 +2%。"] },
-  { en: "Haste Mastery", zh: "急速精通", iconSkill: 1, maxRank: 7, row: 1, col: 1, per: { cd: 0.02 }, label: ["Branch skill cooldown haste +2 per level.", "支線技能冷卻加速每級 +2。"] },
-  { en: "Area Mastery", zh: "範圍精通", iconSkill: 0, maxRank: 7, row: 2, col: 2, per: { area: 0.03 }, label: ["Branch skill area +3% per level.", "支線技能範圍每級 +3%。"] },
+  { en: "Damage Mastery", zh: "傷害精通", iconSkill: 0, maxRank: 5, row: 1, col: 0, per: { dmg: 0.02 }, label: ["Branch skill damage +2% per level.", "支線技能傷害每級 +2%。"] },
+  { en: "Haste Mastery", zh: "急速精通", iconSkill: 1, maxRank: 5, row: 1, col: 1, per: { cd: 0.02 }, label: ["Branch skill cooldown haste +2 per level.", "支線技能冷卻加速每級 +2。"] },
+  { en: "Area Mastery", zh: "範圍精通", iconSkill: 0, maxRank: 5, row: 2, col: 2, per: { area: 0.03 }, label: ["Branch skill area +3% per level.", "支線技能範圍每級 +3%。"] },
   { en: "Ultimate Mastery", zh: "終極精通", iconSkill: 1, maxRank: 1, row: 11, col: 1, req: 16, req2: 17, per: { dmg: 0.1, cd: 0.05 }, label: ["Branch skill damage +10%, cooldown haste +5.", "支線技能傷害 +10%，冷卻加速 +5。"] },
-  { en: "Power Mastery", zh: "強擊精通", iconSkill: 0, maxRank: 4, row: 3, col: 0, req: 0, per: { dmg: 0.02 }, label: ["Branch skill damage +2% per level.", "支線技能傷害每級 +2%。"] },
-  { en: "Gale Mastery", zh: "疾風精通", iconSkill: 1, maxRank: 4, row: 3, col: 1, req: 1, per: { cd: 0.02 }, label: ["Branch skill cooldown haste +2 per level.", "支線技能冷卻加速每級 +2。"] },
-  { en: "Spread Mastery", zh: "擴散精通", iconSkill: 0, maxRank: 4, row: 4, col: 2, req: 2, per: { area: 0.03 }, label: ["Branch skill area +3% per level.", "支線技能範圍每級 +3%。"] },
+  { en: "Power Mastery", zh: "強擊精通", iconSkill: 0, maxRank: 3, row: 3, col: 0, req: 0, per: { dmg: 0.02 }, label: ["Branch skill damage +2% per level.", "支線技能傷害每級 +2%。"] },
+  { en: "Gale Mastery", zh: "疾風精通", iconSkill: 1, maxRank: 3, row: 3, col: 1, req: 1, per: { cd: 0.02 }, label: ["Branch skill cooldown haste +2 per level.", "支線技能冷卻加速每級 +2。"] },
+  { en: "Spread Mastery", zh: "擴散精通", iconSkill: 0, maxRank: 3, row: 4, col: 2, req: 2, per: { area: 0.03 }, label: ["Branch skill area +3% per level.", "支線技能範圍每級 +3%。"] },
   { en: "Endurance Mastery", zh: "持續精通", iconSkill: 1, maxRank: 5, row: 2, col: 3, per: { duration: 0.03 }, label: ["Branch skill duration +3% per level.", "支線技能持續時間每級 +3%。"] },
   { en: "Destruction Mastery", zh: "破壞精通", iconSkill: 0, maxRank: 3, row: 5, col: 0, req: 4, per: { dmg: 0.03 }, label: ["Branch skill damage +3% per level.", "支線技能傷害每級 +3%。"] },
   { en: "Swift Mastery", zh: "迅捷精通", iconSkill: 1, maxRank: 3, row: 5, col: 1, req: 5, per: { cd: 0.03 }, label: ["Branch skill cooldown haste +3 per level.", "支線技能冷卻加速每級 +3。"] },
@@ -367,6 +367,9 @@ export const THIRD_PASSIVES = Object.freeze([
   { en: "Undying Mastery", zh: "不滅精通", iconSkill: 1, maxRank: 2, row: 6, col: 3, req: 11, per: { duration: 0.04 }, label: ["Branch skill duration +4% per level.", "支線技能持續時間每級 +4%。"] },
   { en: "Final Power", zh: "終極傷害", iconSkill: 0, maxRank: 1, row: 9, col: 0, req: 12, per: { dmg: 0.05 }, label: ["Branch skill damage +5%.", "支線技能傷害 +5%。"] },
   { en: "Final Haste", zh: "終極急速", iconSkill: 1, maxRank: 1, row: 9, col: 2, req: 14, per: { cd: 0.05 }, label: ["Branch skill cooldown haste +5.", "支線技能冷卻加速 +5。"] },
+  { en: "Lasting Mastery", zh: "延續精通", iconSkill: 1, maxRank: 3, row: 8, col: 3, req: 15, per: { duration: 0.04 }, label: ["Branch skill duration +4% per level.", "支線技能持續時間每級 +4%。"] },
+  { en: "Ruin Mastery", zh: "破甲精通", iconSkill: 0, maxRank: 3, row: 10, col: 0, req: 16, per: { dmg: 0.03 }, label: ["Branch skill damage +3% per level.", "支線技能傷害每級 +3%。"] },
+  { en: "Rapid Mastery", zh: "疾詠精通", iconSkill: 1, maxRank: 3, row: 10, col: 2, req: 17, per: { cd: 0.03 }, label: ["Branch skill cooldown haste +3 per level.", "支線技能冷卻加速每級 +3。"] },
 ]);
 export const THIRD_PASSIVE_COUNT = THIRD_PASSIVES.length;
 export function thirdPassiveId(thirdJobId, branch, index) {
