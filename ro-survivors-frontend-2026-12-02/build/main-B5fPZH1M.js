@@ -662,7 +662,7 @@ function HI(a) {
   // Character and shared inventory writes include settlement, upgrades and crafting.
   if (a === Cw || a === Ir) notifyCloudCheckpoint();
   return true;
-}function Tn(){const a=Lw(xa(Cw));return Array.isArray(a)?a.filter(e=>e&&e.id&&e.look):[]}function Pt(){var t;const a=Lw(xa(Ir));if(a){const s={inventory:a.inventory??[],cards:a.cards??{},cardPlus:a.cardPlus??{},cardFusion:a.cardFusion??{},mailbox:a.mailbox??null,recyclePoints:a.recyclePoints??{},kafra:a.kafra??0,materials:a.materials??{},unlocks:a.unlocks??[]};return a.jewels&&(s.jewels=a.jewels),a.dust!==void 0&&(s.dust=a.dust),a.prizeEnd&&(s.prizeEnd=a.prizeEnd),PL(a.prizeEnd),s}const e={inventory:[],cards:{},kafra:0,materials:{},unlocks:[]};if(xa(Ir)!==Ir)return e;for(const s of Tn()){for(const n of s.inventory??[])e.inventory.push((t=Ae[n.itemId])!=null&&t.starter?{...n,owner:s.id}:n);for(const[n,o]of Object.entries(s.cards??{}))e.cards[Number(n)]=(e.cards[Number(n)]??0)+o}return jw(xa(Ir),e),sd(Tn()),e}function Yo(stash) {  KI(stash.inventory);
+}function Tn(){const a=Lw(xa(Cw));return Array.isArray(a)?a.filter(e=>e&&e.id&&e.look):[]}function Pt(){var t;const a=Lw(xa(Ir));if(a){const s={inventory:a.inventory??[],cards:a.cards??{},cardPlus:a.cardPlus??{},cardFusion:a.cardFusion??{},mailbox:a.mailbox??null,recyclePoints:a.recyclePoints??{},recycleDraw:a.recycleDraw??{},kafra:a.kafra??0,materials:a.materials??{},unlocks:a.unlocks??[]};return a.jewels&&(s.jewels=a.jewels),a.dust!==void 0&&(s.dust=a.dust),a.prizeEnd&&(s.prizeEnd=a.prizeEnd),PL(a.prizeEnd),s}const e={inventory:[],cards:{},kafra:0,materials:{},unlocks:[]};if(xa(Ir)!==Ir)return e;for(const s of Tn()){for(const n of s.inventory??[])e.inventory.push((t=Ae[n.itemId])!=null&&t.starter?{...n,owner:s.id}:n);for(const[n,o]of Object.entries(s.cards??{}))e.cards[Number(n)]=(e.cards[Number(n)]??0)+o}return jw(xa(Ir),e),sd(Tn()),e}function Yo(stash) {  KI(stash.inventory);
   if (!jw(xa(Ir), stash)) return;
   const previous = Pw === Qr() ? Qm : null;
   const collected = [];
@@ -9791,118 +9791,159 @@ function openMailbox(characterId,onBack){
 // by cycle (周目 1-6). A card's cycle comes from its cardPlus (NG+ drops are
 // +cycle); no plus = cycle 1. Points from one cycle can only draw that
 // cycle's cards, so cycle-1 recycling can never draw cycle-2 cards.
-const RECYCLE_DRAW_COST=50;
-function cardCycleOf(id){return Math.min(6,Math.max(1,cardPlusOf(id)||1))}
+const RECYCLE_DRAW_COST=100,RECYCLE_DRAW_DAILY=20,RECYCLE_DRAW_PITY=35;
+function cardCycleOf(id){const f=cardFusionOf(id);return Math.min(6,1+f.lv+(f.plus>0?1:0))}
+function taipeiDate(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+function recycleDrawState(stash){const today=taipeiDate();let st=stash.recycleDraw??{};if(st.date!==today)st={date:today,counts:{},pity:st.pity??{}};st.counts=st.counts??{};st.pity=st.pity??{};stash.recycleDraw=st;return st}
+let cardChapterCache=null;
+function cardChapterOf(id){if(!cardChapterCache){cardChapterCache={};const pages=expeditionPages();pages.forEach((page,pi)=>{for(const idx of page){const stage=We[idx],script=pt[stage.id]??{};const mons=new Set([...(script.waves??[]).flatMap(w=>w.pool??[]),...(script.bosses??[]).map(b=>b.id),...(stage.minis??[]).map(m=>m.id),stage.mvp?.id].filter(Boolean));for(const m of mons)if(!(m in cardChapterCache))cardChapterCache[m]=pi+1}})}return cardChapterCache[Zt[id]?.monster]??4}
+function recyclePool(){return Object.keys(Zt).map(Number).filter(id=>Zt[id]&&Zt[id].monster).map(id=>{const cat=cardCategoryOf(id),chapter=cardChapterOf(id);const base=cat==="mvp"?1:cat==="mini"?4:20;const factor=[1,.5,.25][chapter-1]??0.125;return{id,cat,chapter,weight:base*factor}})}
+function recycleRateGroups(pool){const total=pool.reduce((a,r)=>a+r.weight,0);const groups=[];for(const cat of["mvp","mini","normal"])for(let ch=1;ch<=4;ch++){const rows=pool.filter(r=>r.cat===cat&&r.chapter===ch);if(!rows.length)continue;const w=rows[0].weight;groups.push({cat,chapter:ch,count:rows.length,each:w/total*100,total:w*rows.length/total*100})}return{groups,total}}
 function cardCategoryOf(id){const c=Zt[id];if(!c)return"normal";if(isMvpCard(id))return"mvp";
   return We.some(st=>(st.minis??[]).some(m=>m.id===c.monster))?"mini":"normal"}
-function recycleValueOf(id){const cat=cardCategoryOf(id);return cat==="mvp"?100:cat==="mini"?30:10}
+function recycleValueOf(id){const cat=cardCategoryOf(id);return cat==="mvp"?10:cat==="mini"?2:1}
 function openCardRecycle(characterId,onBack){
   let overlay=document.getElementById("card-recycle-overlay");
   if(!overlay){overlay=document.createElement("div");overlay.id="card-recycle-overlay";
     overlay.style.cssText="position:fixed;inset:0;background:rgba(20,30,55,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box";
     document.body.appendChild(overlay);const escH=e=>{if(e.key==="Escape"&&document.getElementById("card-recycle-overlay")){e.stopPropagation();overlay.remove();document.removeEventListener("keydown",escH,true);onBack&&onBack()}};document.addEventListener("keydown",escH,true)}
-  const filters={normal:true,mini:false,mvp:false};
-  let lastDraw="";
-  let tab="recycle";
-  let drawCycle=1;
-  const catLabel=cat=>cat==="mvp"?S("MVP","MVP","王卡","MVP","MVP"):cat==="mini"?S("Mini","Mini","小王卡","Mini","ミニ"):S("Normal","Normal","一般卡","Normal","通常");
+  let tab="recycle",drawCycle=1,lastDraw="",search="",catFilter="all",keep=1;
+  const include={mini:false,mvp:false,fusion:false};
+  const selected=new Set(),qty=new Map();
+  const catLabel=cat=>cat==="mvp"?"MVP":cat==="mini"?S("Mini","Mini","小王","Mini","ミニ"):S("Normal","Normal","一般卡","Normal","通常");
   const render=()=>{
-    const stash=Pt();cardPlusCache=stash.cardPlus??{};
+    const stash=Pt();cardPlusCache=stash.cardPlus??{};cardFusionCache=null;
     const points=stash.recyclePoints??{};
+    const drawSt=recycleDrawState(stash);
     const rows=Object.entries(stash.cards??{}).map(([id,n])=>({id:Number(id),n})).filter(r=>r.n>0&&Zt[r.id])
-      .map(r=>({...r,cat:cardCategoryOf(r.id),cycle:cardCycleOf(r.id),value:recycleValueOf(r.id)}))
+      .map(r=>({...r,cat:cardCategoryOf(r.id),cycle:cardCycleOf(r.id),value:recycleValueOf(r.id),fusion:cardFusionOf(r.id),name:jt(r.id)}))
       .sort((a,b)=>a.cycle-b.cycle||b.value-a.value||b.n-a.n);
-    const shown=rows.filter(r=>filters[r.cat]);
-    const pool=Object.keys(Zt).map(Number).filter(id=>Zt[id]&&Zt[id].monster);
-    const cnt={normal:0,mini:0,mvp:0};pool.forEach(id=>cnt[cardCategoryOf(id)]++);
-    const wsum=cnt.normal*20+cnt.mini*4+cnt.mvp*1;
-    const pct=cat=>wsum?((cnt[cat]*(cat==="mvp"?1:cat==="mini"?4:20)/wsum)*100).toFixed(2):"0.00";
+    const shown=rows.filter(r=>{
+      if(catFilter!=="all"&&r.cat!==catFilter)return false;
+      if(r.cat==="mini"&&!include.mini)return false;
+      if(r.cat==="mvp"&&!include.mvp)return false;
+      if((r.fusion.lv>0||r.fusion.plus>0)&&!include.fusion)return false;
+      if(search&&!r.name.toLowerCase().includes(search.toLowerCase())&&!String(r.id).includes(search))return false;
+      return true});
+    const pool=recyclePool(),{groups}=recycleRateGroups(pool);
+    const todayCount=drawSt.counts[drawCycle]??0,leftToday=Math.max(0,RECYCLE_DRAW_DAILY-todayCount);
+    const pityCount=drawSt.pity[drawCycle]??0,pityLeft=Math.max(1,RECYCLE_DRAW_PITY-pityCount);
+    const pts=points[drawCycle]??0;
+    const selRows=rows.filter(r=>selected.has(r.id)).map(r=>({...r,take:Math.min(r.n,Math.max(0,qty.get(r.id)??Math.max(0,r.n-keep)))} )).filter(r=>r.take>0);
+    const selByCycle={};selRows.forEach(r=>selByCycle[r.cycle]=(selByCycle[r.cycle]??0)+r.take*r.value);
+    const btnStyle=active=>`flex:1;${active?"background:linear-gradient(180deg,#7ea6e8,#4d6fbf);color:#fff;font-weight:800":""}`;
     overlay.innerHTML=`<div class="ro-window" style="width:min(640px,94vw);max-width:94vw;height:min(560px,86dvh);max-height:86dvh;display:flex;flex-direction:column;box-sizing:border-box;font-family:inherit;color:#24304d;background:linear-gradient(180deg,#fdfdff,#f2f5fc 60%,#eef2fa);border:1px solid #a3b2db;border-radius:12px;overflow:hidden">
       <div class="ro-title" style="background:linear-gradient(180deg,#7ea6e8,#4d6fbf);color:#fff;padding:9px 16px;font-weight:800">${S("Reciclador de cartas","Card Recycler","卡片回收師","Reciclador de cartas","カード回収師")}</div>
       <div style="display:flex;gap:8px;padding:10px 16px 0">
-        <button class="ro-btn" data-tab="recycle" style="flex:1;${tab==="recycle"?"background:linear-gradient(180deg,#7ea6e8,#4d6fbf);color:#fff;font-weight:800":""}">${S("Reciclar","Recycle","回收","Reciclar","回収")}</button>
-        <button class="ro-btn" data-tab="draw" style="flex:1;${tab==="draw"?"background:linear-gradient(180deg,#7ea6e8,#4d6fbf);color:#fff;font-weight:800":""}">${S("Sacar cartas","Draw cards","抽卡","Sortear","ガチャ")}</button>
+        <button class="ro-btn" data-tab="recycle" style="${btnStyle(tab==="recycle")}">${S("Reciclar","Recycle cards","回收卡片","Reciclar","回収")}</button>
+        <button class="ro-btn" data-tab="draw" style="${btnStyle(tab==="draw")}">${S("Sacar cartas","Draw cards","抽卡","Sortear","ガチャ")}</button>
       </div>
       <div style="overflow:auto;padding:14px 16px;min-height:0">
-      <div style="display:${tab==="recycle"?"block":"none"}">
-      <p style="margin:0 0 10px;color:#4a5878">${S("Recicla cartas por puntos (normal 10 / mini 30 / MVP 100). Los puntos se guardan por ciclo y solo sirven para sacar cartas de ese ciclo.","Recycle cards for points (normal 10 / mini 30 / MVP 100). Points are kept per cycle and can only draw cards of that same cycle.","回收卡片得點數（一般 10／小王 30／王卡 100）。點數依周目分開，只能抽同一周目的卡，一周目點數不能抽二周目。","Recicle cartas por pontos (normal 10 / mini 30 / MVP 100). Pontos por ciclo, só para cartas do mesmo ciclo.","カードをポイントに回収（通常10／ミニ30／MVP100）。ポイントは周回ごとに分離、同周回のカードのみ引けます。")}</p>
+      ${tab==="draw"?`
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${[1,2,3,4,5,6].map(cy=>`<button class="ro-btn" data-cycle="${cy}" style="flex:1;min-width:82px;${drawCycle===cy?"background:linear-gradient(180deg,#7ea6e8,#4d6fbf);color:#fff;font-weight:800":""}">${cy}${S("º ciclo"," cycle","周目","º ciclo","周目")} · ${(points[cy]??0).toLocaleString()} ${S("pts","pts","點","pts","pt")}</button>`).join("")}</div>
+      <div style="background:#fff8e6;border:1px solid #e5c15c;border-radius:8px;padding:10px 12px;margin-bottom:10px"><b>${drawCycle}${S("º ciclo"," cycle","周目","º ciclo","周目")}${S(" puntos"," recycle points","回收點數"," pontos","ポイント")} <span style="color:#d97706">${pts.toLocaleString()}</span></b>　${S("Costo","Cost","抽一次","Custo","1回")} ${RECYCLE_DRAW_COST} ${S("pts","pts","點","pts","pt")}${pts<RECYCLE_DRAW_COST?`（${S("faltan","need","還差","faltam","あと")} ${RECYCLE_DRAW_COST-pts} ${S("pts","pts","點","pts","pt")}）`:""}</div>
+      <p style="margin:0 0 10px;color:#4a5878;line-height:1.6">${S("Cada tirada cuesta 100 puntos del ciclo y la carta va directo a tu álbum. Las probabilidades son fijas y públicas; cada ciclo tiene las mismas.","Each draw costs 100 points of that cycle and the card goes straight to your album. Rates are fixed and public; every cycle uses the same rates.","每抽一次花 100 點該周目回收點數，從該周目卡池隨機得到一張卡片，直接放進卡冊。機率如下表（公開、不會因為抽過而改變；每個周目的機率都一樣）。","Cada sorteio custa 100 pontos do ciclo.","1回100ポイント。排出率は固定で公開。")}</p>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <button class="ro-btn" data-draw-count="1" style="padding:10px 22px;font-weight:800" ${pts>=100&&leftToday>=1?"":"disabled"}>${S("Sacar 1","Draw 1","抽 1 次","Sortear 1","1回引く")}（100 ${S("pts","pts","點","pts","pt")}）</button>
+        <button class="ro-btn" data-draw-count="10" style="padding:10px 22px;font-weight:800" ${pts>=1000&&leftToday>=10?"":"disabled"}>${S("Sacar 10","Draw 10","連抽 10 次","Sortear 10","10連")}（1,000 ${S("pts","pts","點","pts","pt")}）</button>
       </div>
-      <div style="display:${tab==="draw"?"block":"none"}">
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${[1,2,3,4,5,6].map(cy=>`<button class="ro-btn" data-cycle="${cy}" style="flex:1;min-width:64px;${drawCycle===cy?"background:linear-gradient(180deg,#7ea6e8,#4d6fbf);color:#fff;font-weight:800":""}">${cy}${S("º ciclo"," cycle","周目","º ciclo","周目")}</button>`).join("")}</div>
-      <div style="background:#fff;border:1px solid #d7e0f2;border-radius:8px;padding:14px;text-align:center;margin-bottom:10px">
-        <b style="font-size:1.15em">${drawCycle}${S("º ciclo"," cycle","周目","º ciclo","周目")}</b>
-        <div style="color:#4d6fbf;font-weight:800;font-size:1.4em;margin:6px 0">${points[drawCycle]??0} ${S("pts","pts","點","pts","pt")}</div>
-        <div style="color:#5a6a8c;font-size:.9em;margin-bottom:10px">${S("La carta sale con +","Card comes at +","抽到的卡直接 +","Carta sai com +","カードは+")}${drawCycle} · ${S("Costo por tirada","Cost per draw","每抽","Custo","1回")} ${RECYCLE_DRAW_COST} ${S("pts","pts","點","pts","pt")}</div>
-        <button class="ro-btn" data-draw="${drawCycle}" style="padding:10px 34px;font-weight:800" ${(points[drawCycle]??0)>=RECYCLE_DRAW_COST?"":"disabled"}>${S("Sacar","Draw","抽卡","Sortear","引く")} ${RECYCLE_DRAW_COST}</button>
+      <div style="color:#4a5878;margin-bottom:4px">${drawCycle}${S("º ciclo hoy: quedan"," cycle today: ","周目今天還能抽 ","º ciclo hoje: ","周目 本日あと")}<b>${leftToday}</b> ${S("tiradas (máx. 20/día por ciclo, reinicia 0:00 Taiwán)","draws left (max 20/day per cycle, resets 0:00 Taiwan)","次（每個周目每天 20 次，台灣時間 0 點重置）","sorteios (máx. 20/dia)","回（毎日20回、台湾0時リセット）")}</div>
+      <div style="color:#4a5878;margin-bottom:10px">${S("Garantía MVP: faltan","MVP pity: ","距離","Garantia MVP: faltam","MVP天井まであと")}${drawCycle}${S("º ciclo MVP: faltan"," cycle MVP pity: ","周目 MVP 卡保底還有 ","º ciclo MVP: faltam","周目MVP天井まであと")}<b>${pityLeft}</b> ${S("tiradas","draws","抽","sorteios","回")} <span style="color:#5a6a8c">(${S("piedad","pity","保底","garantia","天井")} ${pityCount}/${RECYCLE_DRAW_PITY})</span></div>
+      ${lastDraw?`<p style="margin:0 0 10px;color:#1d7a3a;font-weight:700;white-space:pre-line">${lastDraw}</p>`:""}
+      <b>${drawCycle}${S("º ciclo · Probabilidades"," cycle · Rates","周目機率表","º ciclo · Probabilidades","周目 排出率")}（${S("pool","pool","卡池共","pool","プール")} ${pool.length} ${S("cartas","cards","種卡片","cartas","種")}）</b>
+      <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:.92em">
+        <tr style="color:#5a6a8c;text-align:left"><th style="padding:6px 4px">${S("Nivel","Tier","等級","Nível","等級")}</th><th>${S("Tipos","Kinds","種類","Tipos","種類")}</th><th>${S("Cada una","Each","每張機率","Cada","1枚あたり")}</th><th style="text-align:right">${S("Total","Total","合計","Total","合計")}</th></tr>
+        ${groups.map(g=>`<tr style="border-top:1px solid #d7e0f2"><td style="padding:6px 4px">${g.cat==="mvp"?"MVP":g.cat==="mini"?S("Mini","Mini","小王","Mini","ミニ"):S("Normal","Normal","一般","Normal","通常")}${S(" carta"," card","卡"," carta","カード")} <span style="background:${g.cat==="mvp"?"#f59e0b":g.cat==="mini"?"#c4b5fd":"#dbeafe"};color:${g.cat==="mvp"?"#fff":"#4c1d95"};border-radius:4px;padding:1px 5px;font-size:.8em;font-weight:800">${g.cat==="mvp"?"MVP":g.cat==="mini"?S("Mini","Mini","小王","Mini","ミニ"):S("Normal","Normal","一般","Normal","通常")}</span>（${S("Cap.","Chapter","第","Cap.","第")}${g.chapter}${S(""," ","章","","章")}）</td><td>${g.count} ${S("tipos","kinds","種","tipos","種")}</td><td>${g.each.toFixed(4)}%</td><td style="text-align:right">${g.total.toFixed(4)}%</td></tr>`).join("")}
+      </table>
+      `:`<p style="margin:0 0 10px;color:#4a5878;line-height:1.6">${S("Recicla cartas por puntos: normal 1 / mini 2 / MVP 10. El ciclo depende del nivel de fusión: original = ciclo 1, 改¹ = ciclo 2, 改² = ciclo 3…","Recycle cards for points: normal 1 / mini 2 / MVP 10. Cycle depends on fusion level: original = cycle 1, 改¹ = cycle 2, 改² = cycle 3…","回收卡片得點數：一般卡 1 點、小王 2 點、MVP 10 點。點數依改卡等級分周目（原卡一周目、改¹二周目、改²三周目、改³四周目、改⁴五周目、改⁵六周目），只能抽同一周目的卡。","Recicle: normal 1 / mini 2 / MVP 10.","回収：通常1／ミニ2／MVP10。周回は改カード等級で決まります。")}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px">
+        <input id="recycle-search" type="text" value="${search.replace(/"/g,"&quot;")}" placeholder="${S("Buscar carta o nº","Search card or no.","搜尋卡名、卡號","Buscar carta","カード検索")}" style="flex:1;min-width:150px;padding:8px;border:1px solid #b9c8e4;border-radius:8px">
+        <select id="recycle-cat" style="padding:8px;border:1px solid #b9c8e4;border-radius:8px">
+          <option value="all" ${catFilter==="all"?"selected":""}>${S("Todas","All categories","全部分類","Todas","全分類")}</option>
+          <option value="normal" ${catFilter==="normal"?"selected":""}>${catLabel("normal")}</option>
+          <option value="mini" ${catFilter==="mini"?"selected":""}>${catLabel("mini")}</option>
+          <option value="mvp" ${catFilter==="mvp"?"selected":""}>MVP</option>
+        </select>
+        <span>${shown.length} / ${rows.length} ${S("tipos","kinds","種","tipos","種")}</span>
       </div>
-      ${lastDraw?`<p style="margin:0 0 10px;color:#1d7a3a;font-weight:700">${lastDraw}</p>`:""}
-      <div style="background:#fff;border:1px solid #d7e0f2;border-radius:8px;padding:10px 12px;margin-bottom:10px">
-        <b>${drawCycle}${S("º ciclo · Probabilidades"," cycle · Draw rates","周目 · 抽卡機率","º ciclo · Probabilidades","周目 · 排出率")}</b>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;text-align:center">
-          <div style="flex:1;min-width:110px;background:#f2f5fc;border-radius:8px;padding:8px"><div style="color:#5a6a8c;font-weight:700">${catLabel("normal")}</div><div style="font-size:1.3em;font-weight:800;color:#4d6fbf">${pct("normal")}%</div><div style="color:#5a6a8c;font-size:.85em">${cnt.normal} ${S("cartas","cards","種","cartas","種")}</div></div>
-          <div style="flex:1;min-width:110px;background:#f2f5fc;border-radius:8px;padding:8px"><div style="color:#7c3aed;font-weight:700">${catLabel("mini")}</div><div style="font-size:1.3em;font-weight:800;color:#7c3aed">${pct("mini")}%</div><div style="color:#5a6a8c;font-size:.85em">${cnt.mini} ${S("cartas","cards","種","cartas","種")}</div></div>
-          <div style="flex:1;min-width:110px;background:#f2f5fc;border-radius:8px;padding:8px"><div style="color:#d97706;font-weight:700">${catLabel("mvp")}</div><div style="font-size:1.3em;font-weight:800;color:#d97706">${pct("mvp")}%</div><div style="color:#5a6a8c;font-size:.85em">${cnt.mvp} ${S("cartas","cards","種","cartas","種")}</div></div>
-        </div>
-        <p style="margin:8px 0 0;color:#5a6a8c;font-size:.9em">${S("Cada ciclo usa sus propios puntos y la carta sale con +ciclo.","Each cycle uses its own points and the card comes at +cycle.","每個周目用自己的點數抽，抽到的卡直接 +該周目數；一周目點數不能抽二周目。","Cada ciclo usa seus pontos.","各周回のポイントで引き、カードは+周回数で出ます。")} ${S("Costo por tirada","Cost per draw","每抽","Custo","1回")} ${RECYCLE_DRAW_COST} ${S("pts","pts","點","pts","pt")}.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px">
+        <label>${S("Dejar","Keep","每種保留","Dejar","各残す")} <input id="recycle-keep" type="number" min="0" max="999" value="${keep}" style="width:58px;padding:6px;border:1px solid #b9c8e4;border-radius:8px"> ${S("de cada una","each","張","de cada","枚")}</label>
+        <label style="cursor:pointer"><input type="checkbox" data-include="mini" ${include.mini?"checked":""}> ${S("Incluir mini","Include mini","包含小王","Incluir mini","ミニ含む")}</label>
+        <label style="cursor:pointer"><input type="checkbox" data-include="mvp" ${include.mvp?"checked":""}> ${S("Incluir MVP","Include MVP","包含 MVP","Incluir MVP","MVP含む")}</label>
+        <label style="cursor:pointer"><input type="checkbox" data-include="fusion" ${include.fusion?"checked":""}> ${S("Incluir fusionadas","Include fused","包含改卡","Incluir fundidas","改カード含む")}</label>
       </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
+        <button class="ro-btn" id="recycle-select-all">${S("Seleccionar todo","Select all","全部選取","Selecionar tudo","全選択")}</button>
+        <button class="ro-btn" id="recycle-clear">${S("Limpiar","Clear","清除選取","Limpar","選択解除")}</button>
+        <button class="ro-btn" id="recycle-selected" style="font-weight:800" ${selRows.length?"":"disabled"}>${S("Reciclar seleccionadas","Recycle selected","回收選取","Reciclar selecionadas","選択を回収")}（${selRows.reduce((a,r)=>a+r.take,0)} ${S("cartas","cards","張","cartas","枚")}）</button>
+        <span style="color:#4d6fbf;font-weight:700">${Object.entries(selByCycle).map(([cy,g])=>`${cy}${S("º ciclo"," cycle","周目","º ciclo","周目")} +${g}`).join(" · ")}</span>
       </div>
-      <div style="display:${tab==="recycle"?"block":"none"}">
-      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px"><b>${S("Reciclar:","Recycle:","回收分類：","Reciclar:","回収分類：")}</b>
-      ${["normal","mini","mvp"].map(cat=>`<label style="cursor:pointer"><input type="checkbox" data-filter="${cat}" ${filters[cat]?"checked":""}> ${catLabel(cat)}</label>`).join("")}
-      <button class="ro-btn" id="card-recycle-keep1">${S("Reciclar todo dejando 1","Recycle all, keep 1 each","全部回收到剩1張","Reciclar tudo deixando 1","全部回収（1枚残す）")}</button><span style="color:#b45309;font-size:.9em">${S("Mini/MVP no se reciclan salvo que los marques.","Mini/MVP are not recycled unless checked.","小王卡／王卡預設不回收，勾選才會列出，避免誤回收。","Mini/MVP só se marcados.","ミニ/MVPはチェックしないと回収されません。")}</span></div>
-      ${shown.length?shown.map(r=>`<div style="display:flex;align-items:center;gap:12px;padding:8px 4px;border-top:1px solid #d7e0f2;background:#fff;border-radius:8px;margin-bottom:6px">
-        <img src="${menuCard(r.id)}" style="width:44px;height:60px;object-fit:cover;border-radius:6px" alt="">
-        <div style="flex:1"><b>${ot(jt(r.id))}${cardFusionLabel(r.id)?` · ${cardFusionLabel(r.id)}`:""}</b> <span style="color:${r.cat==="mvp"?"#d97706":r.cat==="mini"?"#7c3aed":"#5a6a8c"};font-weight:700">${catLabel(r.cat)}</span>
+      ${shown.length?shown.map(r=>{const q=qty.get(r.id)??Math.max(0,r.n-keep);return `<div style="display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #d7e0f2;background:#fff;border-radius:8px;margin-bottom:6px">
+        <input type="checkbox" data-sel="${r.id}" ${selected.has(r.id)?"checked":""} style="width:18px;height:18px">
+        <img src="${menuCard(r.id)}" style="width:40px;height:54px;object-fit:cover;border-radius:6px" alt="">
+        <div style="flex:1;min-width:0"><b>${ot(r.name)}${cardFusionLabel(r.id)?` · ${cardFusionLabel(r.id)}`:""}</b> <span style="color:${r.cat==="mvp"?"#d97706":r.cat==="mini"?"#7c3aed":"#5a6a8c"};font-weight:700">${catLabel(r.cat)}</span>
         <div style="color:#5a6a8c;font-size:.9em">×${r.n} · ${r.cycle}${S("º ciclo"," cycle","周目","º ciclo","周目")} · ${r.value} ${S("pts","pts","點","pts","pt")}</div></div>
-        <button class="ro-btn" data-recycle="${r.id}">${S("Reciclar 1","Recycle 1","回收1張","Reciclar 1","1枚回収")}</button>
-        <button class="ro-btn" data-recycle-all="${r.id}">${S("Todo","All","全部","Tudo","全部")}</button></div>`).join("")
-      :`<p>${S("Sin cartas en las categorías marcadas.","No cards in the checked categories.","勾選分類裡沒有卡片。","Sem cartas nas categorias marcadas.","選択分類にカードがありません。")}</p>`}
-      </div>
+        <input type="number" min="0" max="${r.n}" value="${q}" data-qty="${r.id}" style="width:62px;padding:7px;border:1px solid #b9c8e4;border-radius:8px">
+        <button class="ro-btn" data-all="${r.id}">${S("Todo","All","全部","Tudo","全部")}</button>
+      </div>`}).join(""):`<p>${S("Sin cartas con estos filtros.","No cards match these filters.","沒有符合條件的卡片。","Sem cartas.","条件に合うカードがありません。")}</p>`}
+      `}
       <div style="text-align:right;margin-top:14px"><button class="ro-btn" id="card-recycle-close">${S("Cerrar","Close","關閉","Fechar","閉じる")}</button></div>
       </div></div>`;
     overlay.style.display="flex";
     overlay.querySelector("#card-recycle-close").onclick=()=>{overlay.style.display="none";onBack?.()};
     overlay.querySelectorAll("[data-tab]").forEach(btn=>btn.onclick=()=>{tab=btn.dataset.tab;render()});
     overlay.querySelectorAll("[data-cycle]").forEach(btn=>btn.onclick=()=>{drawCycle=Number(btn.dataset.cycle);lastDraw="";render()});
-    overlay.querySelectorAll("[data-filter]").forEach(cb=>cb.onchange=()=>{filters[cb.dataset.filter]=cb.checked;render()});
-    overlay.querySelector("#card-recycle-keep1").onclick=()=>{
-      const stash2=Pt();
-      const list=Object.entries(stash2.cards??{}).map(([id,n])=>({id:Number(id),n})).filter(r=>r.n>1&&Zt[r.id]&&filters[cardCategoryOf(r.id)])
-        .map(r=>({...r,cat:cardCategoryOf(r.id),cycle:cardCycleOf(r.id),take:r.n-1,gain:recycleValueOf(r.id)*(r.n-1)}));
-      if(!list.length){alert(S("Nada para reciclar en las categorías marcadas.","Nothing to recycle in the checked categories.","勾選分類裡沒有可回收的卡（每種剩1張）。","Nada para reciclar.","回収できるカードがありません。"));return}
-      const byCycle={};list.forEach(r=>byCycle[r.cycle]=(byCycle[r.cycle]??0)+r.gain);
-      const lines=list.map(r=>`${jt(r.id)} ×${r.take} (${catLabel(r.cat)} · ${r.cycle}${S("º ciclo"," cycle","周目","º ciclo","周目")}) → +${r.gain}`).join("\n");
+    const searchEl=overlay.querySelector("#recycle-search");
+    if(searchEl)searchEl.oninput=()=>{search=searchEl.value;const pos=searchEl.selectionStart;render();const el=overlay.querySelector("#recycle-search");el.focus();el.setSelectionRange(pos,pos)};
+    const catEl=overlay.querySelector("#recycle-cat");if(catEl)catEl.onchange=()=>{catFilter=catEl.value;render()};
+    const keepEl=overlay.querySelector("#recycle-keep");if(keepEl)keepEl.onchange=()=>{keep=Math.max(0,Math.floor(Number(keepEl.value)||0));qty.clear();render()};
+    overlay.querySelectorAll("[data-include]").forEach(cb=>cb.onchange=()=>{include[cb.dataset.include]=cb.checked;render()});
+    overlay.querySelectorAll("[data-sel]").forEach(cb=>cb.onchange=()=>{const id=Number(cb.dataset.sel);cb.checked?selected.add(id):selected.delete(id);render()});
+    overlay.querySelectorAll("[data-qty]").forEach(inp=>inp.onchange=()=>{const id=Number(inp.dataset.qty);qty.set(id,Math.max(0,Math.floor(Number(inp.value)||0)));selected.add(id);render()});
+    overlay.querySelectorAll("[data-all]").forEach(btn=>btn.onclick=()=>{const id=Number(btn.dataset.all);const row=rows.find(r=>r.id===id);qty.set(id,row?row.n:0);selected.add(id);render()});
+    const selAll=overlay.querySelector("#recycle-select-all");if(selAll)selAll.onclick=()=>{shown.forEach(r=>{selected.add(r.id);if(!qty.has(r.id))qty.set(r.id,Math.max(0,r.n-keep))});render()};
+    const clearBtn=overlay.querySelector("#recycle-clear");if(clearBtn)clearBtn.onclick=()=>{selected.clear();render()};
+    const recBtn=overlay.querySelector("#recycle-selected");
+    if(recBtn)recBtn.onclick=()=>{
+      const stash2=Pt();cardFusionCache=null;
+      const list=selRows.map(r=>({...r,take:Math.min(r.take,stash2.cards[r.id]??0)})).filter(r=>r.take>0);
+      if(!list.length)return;
+      const byCycle={};list.forEach(r=>byCycle[r.cycle]=(byCycle[r.cycle]??0)+r.take*r.value);
+      const lines=list.map(r=>`${r.name}${cardFusionLabel(r.id)?" · "+cardFusionLabel(r.id):""} ×${r.take} (${catLabel(r.cat)} · ${r.cycle}${S("º ciclo"," cycle","周目","º ciclo","周目")}) → +${r.take*r.value}`).join("\n");
       const totals=Object.entries(byCycle).map(([cy,g])=>`${cy}${S("º ciclo"," cycle","周目","º ciclo","周目")} +${g} ${S("pts","pts","點","pts","pt")}`).join(" · ");
-      if(!confirm(`${S("Reciclar todo dejando 1 de cada carta (solo categorías marcadas)","Recycle all, keep 1 of each (checked categories only)","全部回收到剩1張（只回收勾選分類，每種保留1張）","Reciclar tudo deixando 1 (só categorias marcadas)","全部回収・各1枚残す（選択分類のみ）")}\n${lines}\n${totals}`))return;
+      if(!confirm(`${S("Reciclar seleccionadas","Recycle selected","回收選取卡片","Reciclar selecionadas","選択を回収")}\n${lines}\n${totals}`))return;
       stash2.recyclePoints={...(stash2.recyclePoints??{})};
-      list.forEach(r=>{stash2.cards[r.id]=1;stash2.recyclePoints[r.cycle]=(stash2.recyclePoints[r.cycle]??0)+r.gain});
+      list.forEach(r=>{stash2.cards[r.id]-=r.take;if(stash2.cards[r.id]<=0)delete stash2.cards[r.id];stash2.recyclePoints[r.cycle]=(stash2.recyclePoints[r.cycle]??0)+r.take*r.value;selected.delete(r.id);qty.delete(r.id)});
       lastDraw="";Yo(stash2);render();
     };
-    const doRecycle=(id,count)=>{
-      const stash2=Pt(),have=stash2.cards[id]??0,n=Math.min(count,have);
-      if(n<=0)return;
-      const cat=cardCategoryOf(id),cycle=cardCycleOf(id),gain=recycleValueOf(id)*n;
-      const warn=cat!=="normal"?`\n⚠ ${catLabel(cat)}`:"";
-      if(!confirm(`${S("Reciclar","Recycle","回收確認","Reciclar","回収確認")}\n${jt(id)} ×${n} (${catLabel(cat)} · ${cycle}${S("º ciclo"," cycle","周目","º ciclo","周目")})${warn}\n→ +${gain} ${S("pts","pts","點","pts","pt")} (${cycle}${S("º ciclo"," cycle","周目","º ciclo","周目")})`))return;
-      stash2.cards[id]-=n;if(stash2.cards[id]<=0)delete stash2.cards[id];
-      stash2.recyclePoints={...(stash2.recyclePoints??{}),[cycle]:((stash2.recyclePoints??{})[cycle]??0)+gain};
-      lastDraw="";Yo(stash2);render();
-    };
-    overlay.querySelectorAll("[data-recycle]").forEach(btn=>btn.onclick=()=>doRecycle(Number(btn.dataset.recycle),1));
-    overlay.querySelectorAll("[data-recycle-all]").forEach(btn=>btn.onclick=()=>doRecycle(Number(btn.dataset.recycleAll),Infinity));
-    overlay.querySelectorAll("[data-draw]").forEach(btn=>btn.onclick=()=>{
-      const cycle=Number(btn.dataset.draw),stash2=Pt();
-      if(((stash2.recyclePoints??{})[cycle]??0)<RECYCLE_DRAW_COST)return;
-      const pool=Object.keys(Zt).map(Number).filter(id=>Zt[id]&&Zt[id].monster);
-      if(!pool.length)return;
-      const weighted=pool.flatMap(id=>Array(cardCategoryOf(id)==="mvp"?1:cardCategoryOf(id)==="mini"?4:20).fill(id));
-      const id=weighted[Math.floor(Math.random()*weighted.length)];
-      stash2.recyclePoints={...(stash2.recyclePoints??{}),[cycle]:stash2.recyclePoints[cycle]-RECYCLE_DRAW_COST};
-      stash2.cards={...(stash2.cards??{}),[id]:((stash2.cards??{})[id]??0)+1};
-      if(cardPlusOf(id)<cycle){stash2.cardPlus={...(stash2.cardPlus??{}),[id]:cycle};cardPlusCache=stash2.cardPlus}cardFusionCache=null;{const cur=cardFusionOf(id),want={lv:Math.min(5,cycle),plus:cycle>5?1:0};if(want.lv>cur.lv||(want.lv===cur.lv&&want.plus>cur.plus)){stash2.cardFusion={...(stash2.cardFusion??{}),[id]:want};cardFusionCache=stash2.cardFusion}}
-      lastDraw=`${S("¡Sacaste","Drew","抽到","Sorteou","引いた")} ${jt(id)} +${Math.max(cycle,cardPlusOf(id))} (${cycle}${S("º ciclo"," cycle","周目","º ciclo","周目")})`;
+    overlay.querySelectorAll("[data-draw-count]").forEach(btn=>btn.onclick=()=>{
+      const count=Number(btn.dataset.drawCount),cycle=drawCycle,stash2=Pt();cardFusionCache=null;
+      const st=recycleDrawState(stash2);
+      if(((stash2.recyclePoints??{})[cycle]??0)<RECYCLE_DRAW_COST*count)return;
+      if((st.counts[cycle]??0)+count>RECYCLE_DRAW_DAILY)return;
+      const pool2=recyclePool();if(!pool2.length)return;
+      const totalW=pool2.reduce((a,r)=>a+r.weight,0);
+      const mvpPool=pool2.filter(r=>r.cat==="mvp"),mvpW=mvpPool.reduce((a,r)=>a+r.weight,0);
+      const pick=rows2=>{let x=Math.random()*rows2.reduce((a,r)=>a+r.weight,0);for(const r of rows2){x-=r.weight;if(x<=0)return r}return rows2.at(-1)};
+      stash2.recyclePoints={...(stash2.recyclePoints??{}),[cycle]:stash2.recyclePoints[cycle]-RECYCLE_DRAW_COST*count};
+      stash2.cards={...(stash2.cards??{})};stash2.cardPlus={...(stash2.cardPlus??{})};stash2.cardFusion={...(stash2.cardFusion??{})};
+      const got=[];
+      for(let i=0;i<count;i++){
+        st.counts[cycle]=(st.counts[cycle]??0)+1;
+        const pity=(st.pity[cycle]??0)+1>=RECYCLE_DRAW_PITY;
+        const r=pity&&mvpPool.length?pick(mvpPool):pick(pool2);
+        st.pity[cycle]=r.cat==="mvp"?0:(st.pity[cycle]??0)+1;
+        stash2.cards[r.id]=(stash2.cards[r.id]??0)+1;
+        if((stash2.cardPlus[r.id]??0)<cycle-1)stash2.cardPlus[r.id]=cycle-1;
+        const cur=cardFusionOf(r.id),want={lv:Math.min(5,cycle-1),plus:0};
+        if(want.lv>cur.lv)stash2.cardFusion[r.id]=want;
+        got.push(`${jt(r.id)}${want.lv?` · ${FUSION_SUP[want.lv]}`:""}${pity&&r.cat==="mvp"?" ★MVP保底":""}`);
+      }
+      cardPlusCache=stash2.cardPlus;cardFusionCache=stash2.cardFusion;stash2.recycleDraw=st;
+      lastDraw=`${S("¡Sacaste","Drew","抽到","Sorteou","引いた")}:\n${got.join("\n")}`;
       Yo(stash2);render();
-    });  };
+    });
+  };
   render();
 }
 function southGateServices(characterId, onBack, specialDungeonParts, postman) {
