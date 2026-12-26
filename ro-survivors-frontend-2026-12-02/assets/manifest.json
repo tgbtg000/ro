@@ -2879,6 +2879,128 @@
           "json": "parts/body_creator_f.json",
           "palettes": 4
         }
+      },
+      "arch_bishop": {
+        "f": {
+          "json": "parts/body_arch_bishop_f.json",
+          "palettes": 4
+        },
+        "m": {
+          "json": "parts/body_arch_bishop_m.json",
+          "palettes": 4
+        }
+      },
+      "genetic": {
+        "f": {
+          "json": "parts/body_genetic_f.json",
+          "palettes": 4
+        },
+        "m": {
+          "json": "parts/body_genetic_m.json",
+          "palettes": 4
+        }
+      },
+      "guillotine_cross": {
+        "f": {
+          "json": "parts/body_guillotine_cross_f.json",
+          "palettes": 4
+        },
+        "m": {
+          "json": "parts/body_guillotine_cross_m.json",
+          "palettes": 4
+        }
+      },
+      "mechanic": {
+        "f": {
+          "json": "parts/body_mechanic_f.json",
+          "palettes": 4
+        },
+        "m": {
+          "json": "parts/body_mechanic_m.json",
+          "palettes": 4
+        }
+      },
+      "minstrel": {
+        "m": {
+          "json": "parts/body_minstrel_m.json",
+          "palettes": 4
+        }
+      },
+      "ranger": {
+        "f": {
+          "json": "parts/body_ranger_f.json",
+          "palettes": 4
+        },
+        "m": {
+          "json": "parts/body_ranger_m.json",
+          "palettes": 4
+        }
+      },
+      "royal_guard": {
+        "f": {
+          "json": "parts/body_royal_guard_f.json",
+          "palettes": 4
+        },
+        "m": {
+          "json": "parts/body_royal_guard_m.json",
+          "palettes": 4
+        }
+      },
+      "rune_knight": {
+        "f": {
+          "json": "parts/body_rune_knight_f.json",
+          "palettes": 4
+        },
+        "m": {
+          "json": "parts/body_rune_knight_m.json",
+          "palettes": 4
+        }
+      },
+      "shadow_chaser": {
+        "f": {
+          "json": "parts/body_shadow_chaser_f.json",
+          "palettes": 4
+        },
+        "m": {
+          "json": "parts/body_shadow_chaser_m.json",
+          "palettes": 4
+        }
+      },
+      "sorcerer": {
+        "f": {
+          "json": "parts/body_sorcerer_f.json",
+          "palettes": 4
+        },
+        "m": {
+          "json": "parts/body_sorcerer_m.json",
+          "palettes": 4
+        }
+      },
+      "sura": {
+        "f": {
+          "json": "parts/body_sura_f.json",
+          "palettes": 4
+        },
+        "m": {
+          "json": "parts/body_sura_m.json",
+          "palettes": 4
+        }
+      },
+      "wanderer": {
+        "f": {
+          "json": "parts/body_wanderer_f.json",
+          "palettes": 4
+        }
+      },
+      "warlock": {
+        "f": {
+          "json": "parts/body_warlock_f.json",
+          "palettes": 4
+        },
+        "m": {
+          "json": "parts/body_warlock_m.json",
+          "palettes": 4
+        }
       }
     },
     "heads": {
