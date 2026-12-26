@@ -434,15 +434,14 @@ function gsDetailHtml(item, job, character) {
   const g = gsBreakdown(item, job, character);
   if (!g) return "";
   const L = (es, en, zh, pt, ja) => Be.lang === "zh-TW" ? zh : Be.lang === "pt-BR" ? pt : Be.lang === "ja" ? ja : Be.lang === "es" ? es : en;
-  const row = (label, value, bold) => `<span style="display:flex;justify-content:space-between;gap:16px${bold ? ";font-weight:700;border-top:1px solid rgba(90,120,180,.35);padding-top:2px;margin-top:2px" : ""}"><span>${label}</span><b>${value > 0 && bold === false ? "+" : ""}${value} GS</b></span>`;
-  return `<div class="gs-detail" style="margin:4px 0;padding:6px 8px;background:rgba(90,140,220,.10);border:1px solid rgba(90,120,180,.30);border-radius:8px;font-size:12px;line-height:1.5">`
-    + row(L("GS inicial", "Base GS", "初始", "GS inicial", "初期"), g.base)
-    + row(L("Cartas", "Cards", "卡片", "Cartas", "カード"), g.cards, false)
-    + row(L("Refinado", "Refine", "精煉", "Refino", "精錬") + (item.refine ? ` +${item.refine}` : ""), g.refine, false)
-    + row(L("Estrellas", "Stars", "升星", "Estrelas", "星上げ") + (item.star ? ` ★${item.star}` : ""), g.star, false)
-    + (g.jewels ? row(L("Gemas", "Jewels", "寶石", "Gemas", "宝石"), g.jewels, false) : "")
-    + row(L("Total", "Total", "總計", "Total", "合計"), g.total, true)
-    + `</div>`;
+  const parts = [
+    L("Base", "Base", "基礎", "Base", "基礎") + " " + g.base,
+    L("Cartas", "Cards", "插卡", "Cartas", "カード") + " +" + g.cards,
+    L("Refinado", "Refine", "精煉", "Refino", "精錬") + " +" + g.refine,
+    L("Estrellas", "Stars", "升星", "Estrelas", "星上げ") + " +" + g.star,
+  ];
+  if (g.jewels) parts.push(L("Gemas", "Jewels", "寶石", "Gemas", "宝石") + " +" + g.jewels);
+  return `<div class="gs-detail" style="font-size:12px;color:#5b6b82;line-height:1.5">${parts.join("・")}</div>`;
 }
 function K5(a){const e=Ia(Oc(a));return yg(a).applyStats(e),Q0(e),Nm(e,_e(a.promotion??a.job).rank,a.promotion??a.job),e.damageReduction=Math.min(.6,e.damageReduction),e.flee=Math.min(.5,e.flee),Z0(e),e.maxHp=Math.max(30,Math.round(e.maxHp)),e}function Qs(a, cosmetics = og(a.id)) {
   // Keep the shield sheet for the equipped stance, even when hidden.
@@ -662,7 +661,7 @@ function HI(a) {
   // Character and shared inventory writes include settlement, upgrades and crafting.
   if (a === Cw || a === Ir) notifyCloudCheckpoint();
   return true;
-}function Tn(){const a=Lw(xa(Cw));return Array.isArray(a)?a.filter(e=>e&&e.id&&e.look):[]}function Pt(){var t;const a=Lw(xa(Ir));if(a){const s={inventory:a.inventory??[],cards:a.cards??{},cardPlus:a.cardPlus??{},cardFusion:a.cardFusion??{},mailbox:a.mailbox??null,recyclePoints:a.recyclePoints??{},recycleDraw:a.recycleDraw??{},buyback:a.buyback??[],kafraStorage:a.kafraStorage??null,kafra:a.kafra??0,materials:a.materials??{},unlocks:a.unlocks??[]};return a.jewels&&(s.jewels=a.jewels),a.dust!==void 0&&(s.dust=a.dust),a.prizeEnd&&(s.prizeEnd=a.prizeEnd),PL(a.prizeEnd),s}const e={inventory:[],cards:{},kafra:0,materials:{},unlocks:[]};if(xa(Ir)!==Ir)return e;for(const s of Tn()){for(const n of s.inventory??[])e.inventory.push((t=Ae[n.itemId])!=null&&t.starter?{...n,owner:s.id}:n);for(const[n,o]of Object.entries(s.cards??{}))e.cards[Number(n)]=(e.cards[Number(n)]??0)+o}return jw(xa(Ir),e),sd(Tn()),e}function Yo(stash) {  KI(stash.inventory);
+}function Tn(){const a=Lw(xa(Cw));return Array.isArray(a)?a.filter(e=>e&&e.id&&e.look):[]}function Pt(){var t;const a=Lw(xa(Ir));if(a){const s={inventory:a.inventory??[],cards:a.cards??{},cardPlus:a.cardPlus??{},cardFusion:a.cardFusion??{},mailbox:a.mailbox??null,recyclePoints:a.recyclePoints??{},recycleDraw:a.recycleDraw??{},buyback:a.buyback??[],kafraStorage:a.kafraStorage??null,mercenary:a.mercenary??null,kafra:a.kafra??0,materials:a.materials??{},unlocks:a.unlocks??[]};return a.jewels&&(s.jewels=a.jewels),a.dust!==void 0&&(s.dust=a.dust),a.prizeEnd&&(s.prizeEnd=a.prizeEnd),PL(a.prizeEnd),s}const e={inventory:[],cards:{},kafra:0,materials:{},unlocks:[]};if(xa(Ir)!==Ir)return e;for(const s of Tn()){for(const n of s.inventory??[])e.inventory.push((t=Ae[n.itemId])!=null&&t.starter?{...n,owner:s.id}:n);for(const[n,o]of Object.entries(s.cards??{}))e.cards[Number(n)]=(e.cards[Number(n)]??0)+o}return jw(xa(Ir),e),sd(Tn()),e}function Yo(stash) {  KI(stash.inventory);
   if (!jw(xa(Ir), stash)) return;
   const previous = Pw === Qr() ? Qm : null;
   const collected = [];
@@ -2608,7 +2607,7 @@ advance(seconds, pace = 1) {
     this.tick(Co.STEP);
   }
 }
-tick(e){var t;hm(this.runCtx);const pyramidX=this.player.x,pyramidY=this.player.y;try{(t=this.endless)==null||t.beforeTick(),this.step(e)}finally{keepPyramidPlayerOnSide(this,pyramidX,pyramidY,ta)}}step(e){var M,E,$,C,L,T,q,j,N,D,R,B,U,z,Y,G,O;e=Math.min(e,.05);const t=e*1e3;this.updateCamera();const s=this.camFocus??this.player;if((M=this.hall)==null||M.update(e,this.app.screen.width,this.app.screen.height,s.x,s.y),this.state==="cutscene"){(E=this.gloom)==null||E.update(e,this.app.screen.width,this.app.screen.height,this.player.x,this.player.y),this.player.update(e,0,0),($=this.pet)==null||$.update(e,this.player.x,this.player.y);for(const A of this.enemies)A.updateView(t,this.time);(C=this.story??this.glastStory)==null||C.update(e),this.updateFxList(t);return}// In a guild war, death disables the local character but the shared battle keeps running.
+tick(e){var t;hm(this.runCtx);const pyramidX=this.player.x,pyramidY=this.player.y;try{(t=this.endless)==null||t.beforeTick(),this.step(e),loMercTick(this,e)}finally{keepPyramidPlayerOnSide(this,pyramidX,pyramidY,ta)}}step(e){var M,E,$,C,L,T,q,j,N,D,R,B,U,z,Y,G,O;e=Math.min(e,.05);const t=e*1e3;this.updateCamera();const s=this.camFocus??this.player;if((M=this.hall)==null||M.update(e,this.app.screen.width,this.app.screen.height,s.x,s.y),this.state==="cutscene"){(E=this.gloom)==null||E.update(e,this.app.screen.width,this.app.screen.height,this.player.x,this.player.y),this.player.update(e,0,0),($=this.pet)==null||$.update(e,this.player.x,this.player.y);for(const A of this.enemies)A.updateView(t,this.time);(C=this.story??this.glastStory)==null||C.update(e),this.updateFxList(t);return}// In a guild war, death disables the local character but the shared battle keeps running.
     if(this.guildWar?.waiting)return;
     const n=this.player.dead,o=n&&!this.coop&&!this.guildWar;if(o?this.state==="paused":this.state==="over"||this.state==="paused"||this.state==="levelup"&&!this.standaloneParty&&!this.guildWar||this.state==="reveal"||this.state==="partywait"){this.state==="over"&&this.player.update(e,0,0);return}
     if (this.glastStory?.checkVictory()) return;
@@ -9736,7 +9735,7 @@ function openTalentMaster(character,onBack){
     const canThird=thirdBranch!==null&&kafra>=price;
     const row=(k,v)=>`<div style="display:flex;justify-content:space-between;padding:7px 10px;border-top:1px solid #d7e0f2"><span>${k}</span><b>${v}</b></div>`;
     overlay.innerHTML=`<div class="ro-window" style="width:min(640px,94vw);max-width:94vw;height:min(560px,86dvh);max-height:86dvh;display:flex;flex-direction:column;box-sizing:border-box;font-family:inherit;color:#24304d;background:linear-gradient(180deg,#fdfdff,#f2f5fc 60%,#eef2fa);border:1px solid #a3b2db;border-radius:12px;overflow:hidden">
-      <div class="ro-title" style="background:linear-gradient(180deg,#7ea6e8,#4d6fbf);color:#fff;padding:9px 16px;font-weight:800">✦ ${S("Maestra de talentos","Talent Master","百頁宗師","Mestra de talentos","才能師")}</div>
+      <div class="ro-title" style="background:linear-gradient(180deg,#7ea6e8,#4d6fbf);color:#fff;padding:9px 16px;font-weight:800">✦ ${S("Maestra de talentos","Talent Master","百業宗師","Mestra de talentos","才能師")}</div>
       <div style="overflow:auto;padding:14px 16px;min-height:0">
       <p style="margin:0 0 12px;color:#4a5878;line-height:1.6">${S(`You are now ${jobName}.`,`You are now ${jobName}.`,`你現在是 ${jobName}。`,`Você agora é ${jobName}.`,`現在は${jobName}です。`)}</p>
       <div style="background:#fff;border:1px solid #d7e0f2;border-radius:8px">
@@ -9775,6 +9774,166 @@ function openTalentMaster(character,onBack){
     };
   };
   render();
+}
+
+
+// LO mercenary captain + mercenary system
+const LO_MERC_TYPES={
+ warrior:{name:"戰士傭兵",job:"swordsman",range:130,interval:1.1,mult:1.2,desc:"近戰：衝到最近的敵人打一下再回來",wtypes:["sword","sword2h","spear","spear2h"],skills:[["重擊","單體高傷害",1],["挑釁","範圍傷害並擊退",10],["狂怒","短時間攻擊加快",25],["盾牆","為你加上護盾增益",45],["旋風斬","大範圍傷害",70]]},
+ mage:{name:"法師傭兵",job:"mage",range:420,interval:1.6,mult:1.1,desc:"魔法：命中目標周圍的敵人也會受傷（最多 5 隻）",wtypes:["staff","rod"],skills:[["火球術","範圍魔法傷害",1],["冰箭術","傷害並緩速",10],["雷擊術","連鎖電擊附近敵人",25],["隕石術","大範圍魔法傷害",45],["魔力爆發","短時間魔法傷害提高",70]]},
+ archer:{name:"弓箭手傭兵",job:"archer",range:520,interval:1.0,mult:1.0,desc:"遠程：從角色身邊射擊最近的敵人",wtypes:["bow"],skills:[["二連矢","連續射擊兩次",1],["瞄準","短時間暴擊提高",10],["箭雨","範圍箭矢傷害",25],["陷阱","緩速並傷害範圍敵人",45],["狙擊","對最強敵人高傷害",70]]},
+ thief:{name:"盜賊傭兵",job:"thief",range:120,interval:.65,mult:.75,desc:"近戰：出手快、單次傷害較低",wtypes:["dagger"],skills:[["毒刃","傷害並中毒",1],["隱匿","短時間移動加快",10],["連擊","快速多次攻擊",25],["致命一擊","高暴擊單體傷害",45],["影襲","瞬移到敵人身邊重擊",70]]},
+ priest:{name:"牧師傭兵",job:"acolyte",range:380,interval:1.8,mult:.35,desc:"補血 + 祝福 / 加速術，不攻擊（或攻擊很弱）",wtypes:["mace","staff","rod"],skills:[["治癒術","補血",1],["加速術","輔助：移動加快",10],["天使之賜福","輔助：傷害提高",25],["天使之隱壁","被動：受傷降低增益",45],["神聖之光","單體神聖傷害",70]]}
+};
+const LO_MERC_UPGRADES=[
+ {id:"core",name:"智能核心",desc:"傭兵會自己找怪、巡邏；守護模式下你受傷時會回來。",costs:[9000000,18000000,36000000],next:l=>`巡邏範圍 ${250+l*100}、移動速度 ×${(1+l*.15).toFixed(2)}、每秒找怪 ${4+l*2} 次`},
+ {id:"backpack",name:"傭兵背包",desc:"傭兵把附近的東西送到你身邊（不撿肉和經驗寶石；撿到磁鐵時效果和你自己撿一樣）。寶箱只在你付得起、身邊有怪時才拉過來。",costs:[6000000,12000000,24000000],next:l=>`一次 ${2+l} 件，撿：裝備、卡片`},
+ {id:"compass",name:"尋怪指南針",desc:"加大傭兵找怪和巡邏的範圍。",costs:[4500000,9000000,18000000],next:l=>`找怪範圍 ${400+l*150}`}
+];
+function mercenaryOf(stash){let m=stash.mercenary;if(!m||typeof m!=="object")m={};m.owned=!!m.owned;m.type=LO_MERC_TYPES[m.type]?m.type:null;m.gender=m.gender==="f"?"f":"m";m.level=Math.max(1,Math.min(99,m.level??1));m.exp=m.exp??0;m.skills=m.skills&&typeof m.skills==="object"?m.skills:{};m.equipment=Object.assign({weapon:null,armor:null,accessory:null,headgear:null},m.equipment??{});m.upgrades=Object.assign({core:0,backpack:0,compass:0},m.upgrades??{});m.mode=m.mode==="hunt"?"hunt":"guard";m.active=m.active!==false;stash.mercenary=m;return m}
+function mercenaryGs(stash,m){let g=0;for(const uid of Object.values(m.equipment)){if(!uid)continue;const it=(stash.inventory??[]).find(i=>i.uid===uid);if(it)try{g+=Xo(it)}catch{}}return Math.round(g)}
+function mercenaryPower(stash,m){return m.owned?mercenaryGs(stash,m)+m.level*10:0}
+function openMercenary(characterId,onBack){
+  let overlay=document.getElementById("lo-mercenary-overlay");
+  if(!overlay){overlay=document.createElement("div");overlay.id="lo-mercenary-overlay";
+    overlay.style.cssText="position:fixed;inset:0;background:rgba(20,30,55,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box";
+    document.body.appendChild(overlay);const escH=e=>{if(e.key==="Escape"&&document.getElementById("lo-mercenary-overlay")){e.stopPropagation();overlay.remove();document.removeEventListener("keydown",escH,true);onBack&&onBack()}};document.addEventListener("keydown",escH,true)}
+  let tab="equip",slotSel="weapon";
+  const slotNames={weapon:"武器",armor:"身體",accessory:"飾品",headgear:"頭上"};
+  const render=()=>{
+    const stash=Pt(),m=mercenaryOf(stash),kafra=stash.kafra??0,gs=mercenaryGs(stash,m),power=mercenaryPower(stash,m);
+    const type=m.type?LO_MERC_TYPES[m.type]:null;
+    const spent=Object.values(m.skills).reduce((a,b)=>a+(b||0),0),points=m.owned?Math.max(0,m.level-spent):0;
+    const btn=(id,label)=>`<button data-tab="${id}" style="flex:1;padding:9px 4px;border:1px solid #a3b2db;border-radius:8px;cursor:pointer;font-weight:700;background:${tab===id?"linear-gradient(180deg,#7ea6e8,#4d6fbf)":"#eef2fa"};color:${tab===id?"#fff":"#24304d"}">${label}</button>`;
+    let body="";
+    if(tab==="equip"){
+      if(!m.owned)body=`<p style="color:#4a5878">先在上面選一種傭兵雇用。</p>`;
+      else{
+        const slots=Object.keys(slotNames).map(sl=>{const it=(stash.inventory??[]).find(i=>i.uid===m.equipment[sl]);return `<button data-slot="${sl}" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border:1px solid ${slotSel===sl?"#4d6fbf":"#d7e0f2"};border-radius:8px;background:${slotSel===sl?"#eaf0ff":"#fff"};cursor:pointer"><b>${slotNames[sl]}</b>：${it?ea(it):"（空）"}${it?` <span style="color:#667">GS ${Math.round(Xo(it))}</span>`:""}</button>`}).join("");
+        const equippedUids=new Set();try{for(const c of Tn())for(const u of Object.values(c.equipped??{}))u&&equippedUids.add(u)}catch{}
+        const cands=(stash.inventory??[]).filter(it=>{const def=Ae[it.itemId];if(!def||def.slot!==slotSel||equippedUids.has(it.uid))return false;if(slotSel==="weapon"&&type&&def.wtype&&!type.wtypes.includes(def.wtype))return false;return true}).slice(0,60);
+        body=`<p style="color:#4a5878;margin:0 0 8px">點欄位選裝備，再點背包裝備穿上。傭兵正在穿的裝備不能交易、上架或存倉庫。</p>${slots}
+        ${m.equipment[slotSel]?`<button id="lo-merc-unequip" class="ro-btn">卸下${slotNames[slotSel]}</button>`:""}
+        <div style="margin-top:10px">${cands.length?cands.map(it=>`<button data-equip="${it.uid}" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;border:1px solid #d7e0f2;border-radius:8px;background:#fff;cursor:pointer">${ea(it)} <span style="color:#667">GS ${Math.round(Xo(it))}</span></button>`).join(""):`<p style="color:#889">背包沒有可穿的${slotNames[slotSel]}。</p>`}</div>`;
+      }
+    }else if(tab==="stats"){
+      const row=(k,v)=>`<div style="display:flex;justify-content:space-between;padding:7px 10px;border-top:1px solid #d7e0f2"><span>${k}</span><b>${v}</b></div>`;
+      body=m.owned?`<div style="background:#fff;border:1px solid #d7e0f2;border-radius:8px">
+        ${row("傭兵戰力",power)}${row("種類",type.name+` Lv ${m.level}`)}${row("傷害類型",m.type==="mage"||m.type==="priest"?"魔法":"物理")}
+        ${row("每下傷害",Math.round((50+m.level*8+gs*.8)*type.mult))}${row("攻擊間隔",type.interval+" 秒")}${row("攻擊範圍",type.range+(m.upgrades.compass*150))}
+        ${row("預估每秒傷害",Math.round((50+m.level*8+gs*.8)*type.mult/type.interval))}${row("補血",m.type==="priest"?Math.round(80+m.level*12+gs):"—")}
+        ${row("增益",m.type==="priest"?"祝福 / 加速":"—")}${row("戰力組成",`裝備 GS ${gs} + 等級 ${m.level*10}`)}${row("可用武器",type.wtypes.join("、"))}</div>
+        <p style="color:#667">傭兵目前不計入角色戰力。傭兵的強度只看它自己的裝備，不吃你角色的加成。</p>`
+        :`<p style="color:#4a5878">還沒有雇用傭兵。</p>`;
+    }else if(tab==="skills"){
+      body=m.owned?`<p><b>可用技能點　${points}</b></p><p style="color:#667">學過的主動技能會在遠征中自動施放；被動技能直接加在能力上。技能等級只能用「重置」收回。</p>
+        ${type.skills.map((sk,i)=>{const lv=m.skills[`${m.type}:${i}`]??0,unlocked=m.level>=sk[2];return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-top:1px solid #d7e0f2"><div><b>${sk[0]}</b> <span style="color:#667">${sk[1]} · Lv ${lv} / 5</span></div>${unlocked?(lv<5?`<button data-learn="${i}" class="ro-btn" ${points<=0?"disabled":""}>學習</button>`:"<span>已滿</span>"):`<span style="color:#889">Lv ${sk[2]} 開放</span>`}</div>`}).join("")}
+        <button id="lo-merc-resetskills" class="ro-btn" style="margin-top:10px">重置技能</button>`
+        :`<p style="color:#4a5878">還沒有雇用傭兵。</p>`;
+    }else if(tab==="upgrade"){
+      body=`<p style="color:#4a5878">一次買斷、永久有效，換傭兵種類也保留，不能交易。只在單人遠征和個人副本有效。</p>
+      ${LO_MERC_UPGRADES.map(u=>{const lv=m.upgrades[u.id]??0,cost=u.costs[lv];return `<div style="border:1px solid #d7e0f2;border-radius:10px;background:#fff;padding:12px;margin:10px 0"><b>${u.name} Lv ${lv} / 3</b><p style="color:#4a5878;margin:6px 0">${u.desc}</p><p style="color:#667;margin:6px 0">下一級：${lv<3?u.next(lv+1):"已滿級"}</p>${lv<3?`<button data-upgrade="${u.id}" class="ro-btn" ${!m.owned||kafra<cost?"disabled":""}>${cost.toLocaleString()} 卡普拉點數</button>`:""}</div>`}).join("")}
+      <p><b>行動方式</b> <button data-mode="guard" class="ro-btn" style="${m.mode==="guard"?"background:#4d6fbf;color:#fff":""}">守護</button> <button data-mode="hunt" class="ro-btn" style="${m.mode==="hunt"?"background:#4d6fbf;color:#fff":""}">狩獵</button> <span style="color:#667">${m.mode==="guard"?"先清你身邊的怪，你受傷就回來。":"主動去找怪打。"}</span></p>`;
+    }else{
+      body=`<h3 style="margin-top:0">傭兵說明</h3><ol style="line-height:1.9;color:#334">
+        <li>傭兵只在單人遠征出現；世界王、對戰、無限之塔、組隊不會出現。</li>
+        <li>傭兵不會受傷；你的角色倒下時傭兵也會離開，復活後再回來。</li>
+        <li>雇用傭兵要花 300,000 卡普拉點數，一次付清、永久有效。之後切換種類每次 50,000 點。</li>
+        <li>傭兵有 4 個裝備欄：武器、身體、飾品、頭上。只能穿背包裡的裝備（倉庫的要先拿出來），綁定的也可以穿；傭兵正在穿的裝備不能交易、上架或存倉庫。</li>
+        <li>每種傭兵能用的武器不同：戰士（單手劍、雙手劍、單手矛、雙手矛）、法師（杖）、弓箭手（弓）、盜賊（短劍）、牧師（鈍器、杖）。切換種類時武器不合會自動卸下。</li>
+        <li>傭兵的強度只看它自己的裝備，不吃你角色的加成；傭兵目前不計入角色戰力。</li></ol>`;
+    }
+    overlay.innerHTML=`<div class="ro-window" style="width:min(680px,94vw);max-width:94vw;height:min(620px,88dvh);max-height:88dvh;display:flex;flex-direction:column;box-sizing:border-box;font-family:inherit;color:#24304d;background:linear-gradient(180deg,#fdfdff,#f2f5fc 60%,#eef2fa);border:1px solid #a3b2db;border-radius:12px;overflow:hidden">
+      <div class="ro-title" style="background:linear-gradient(180deg,#7ea6e8,#4d6fbf);color:#fff;padding:9px 16px;font-weight:800">◆ ${S("Capitán mercenario","Mercenary Captain","傭兵團長","Capitão mercenário","傭兵団長")}</div>
+      <div style="overflow:auto;padding:14px 16px;min-height:0">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div><b>傭兵戰力 ${power}</b> <span style="color:#667">${m.owned?`計入角色戰力 +0　${type.name}　Lv ${m.level}　${m.active?"出戰中：會跟著你進遠征":"留在主城"}`:"還沒有雇用傭兵。"}</span></div>
+        <div>外觀 <button data-gender="m" class="ro-btn" style="${m.gender==="m"?"background:#4d6fbf;color:#fff":""}">男</button> <button data-gender="f" class="ro-btn" style="${m.gender==="f"?"background:#4d6fbf;color:#fff":""}">女</button>
+        ${m.owned?`<button id="lo-merc-active" class="ro-btn">${m.active?"留在主城":"出戰"}</button>`:""}</div></div>
+      <div style="display:flex;gap:8px;overflow-x:auto;padding:10px 0">
+        ${Object.entries(LO_MERC_TYPES).map(([id,t])=>{const cur=m.owned&&m.type===id,price=m.owned?50000:300000;return `<button data-hire="${id}" ${cur?"disabled":""} style="min-width:128px;padding:10px;border:1px solid #a3b2db;border-radius:10px;background:${cur?"#dbe6ff":"#fff"};cursor:${cur?"default":"pointer"}"><b>${t.name}</b><br><span style="color:#667">${cur?`Lv ${m.level}　目前`:m.owned?`切換（${price.toLocaleString()} 點）`:`雇用（${price.toLocaleString()} 點）`}</span></button>`}).join("")}
+      </div>
+      <p style="color:#667;margin:0 0 10px">卡普拉點數 <b style="color:#b45309">${kafra.toLocaleString()}</b></p>
+      <div style="display:flex;gap:6px;margin-bottom:12px">${btn("equip","裝備")}${btn("stats","屬性")}${btn("skills","技能")}${btn("upgrade","升級")}${btn("help","說明")}</div>
+      ${body}
+      </div>
+      <div style="padding:10px 16px;border-top:1px solid #d7e0f2;text-align:right"><button id="lo-merc-close" class="ro-btn">關閉</button></div></div>`;
+    const save=()=>{const st=Pt(),mm=mercenaryOf(st);Object.assign(mm,m);Yo(st)};
+    overlay.querySelector("#lo-merc-close").onclick=()=>{overlay.remove();onBack&&onBack()};
+    overlay.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+    overlay.querySelectorAll("[data-gender]").forEach(b=>b.onclick=()=>{m.gender=b.dataset.gender;save();render()});
+    overlay.querySelectorAll("[data-hire]").forEach(b=>b.onclick=()=>{const id=b.dataset.hire,price=m.owned?50000:300000;
+      if(kafra<price){alert("卡普拉點數不足");return}
+      if(!confirm(m.owned?`切換成${LO_MERC_TYPES[id].name}？花 ${price.toLocaleString()} 卡普拉點數。`:`雇用${LO_MERC_TYPES[id].name}？花 ${price.toLocaleString()} 卡普拉點數，一次買斷永久有效。`))return;
+      qw(-price);m.owned=true;m.type=id;m.active=true;
+      const wit=(stash.inventory??[]).find(i=>i.uid===m.equipment.weapon);
+      if(wit&&Ae[wit.itemId]?.wtype&&!LO_MERC_TYPES[id].wtypes.includes(Ae[wit.itemId].wtype))m.equipment.weapon=null;
+      save();render()});
+    const act=overlay.querySelector("#lo-merc-active");if(act)act.onclick=()=>{m.active=!m.active;save();render()};
+    overlay.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{slotSel=b.dataset.slot;render()});
+    overlay.querySelectorAll("[data-equip]").forEach(b=>b.onclick=()=>{m.equipment[slotSel]=b.dataset.equip;save();render()});
+    const un=overlay.querySelector("#lo-merc-unequip");if(un)un.onclick=()=>{m.equipment[slotSel]=null;save();render()};
+    overlay.querySelectorAll("[data-learn]").forEach(b=>b.onclick=()=>{const k=`${m.type}:${b.dataset.learn}`;m.skills[k]=(m.skills[k]??0)+1;save();render()});
+    const rs=overlay.querySelector("#lo-merc-resetskills");if(rs)rs.onclick=()=>{if(!confirm("重置傭兵技能點？"))return;for(const k of Object.keys(m.skills))if(k.startsWith(m.type+":"))delete m.skills[k];save();render()};
+    overlay.querySelectorAll("[data-upgrade]").forEach(b=>b.onclick=()=>{const u=LO_MERC_UPGRADES.find(x=>x.id===b.dataset.upgrade),lv=m.upgrades[u.id]??0,cost=u.costs[lv];
+      if(kafra<cost)return;if(!confirm(`${u.name} 升到 Lv ${lv+1}？花 ${cost.toLocaleString()} 卡普拉點數。`))return;qw(-cost);m.upgrades[u.id]=lv+1;save();render()});
+    overlay.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{m.mode=b.dataset.mode;save();render()});
+  };
+  render();
+}
+function loMercTick(game,dt){
+  try{
+    if(!game||game.state!=="playing"||game.coop||game.standaloneParty||game.endless||game.pvp||game.guildWar||game.player?.dead)return;
+    const stash=Pt(),m=mercenaryOf(stash);
+    if(!m.owned||!m.active||!m.type)return;
+    const type=LO_MERC_TYPES[m.type],gs=mercenaryGs(stash,m);
+    game._loMercCd=(game._loMercCd??0)-dt;game._loMercSkillCd=(game._loMercSkillCd??6)-dt;game._loMercSaveCd=(game._loMercSaveCd??30)-dt;
+    // visual follower (best effort)
+    if(!game._loMercActor&&!game._loMercActorFailed){
+      try{const actor=new fc(_e(type.job),{gender:m.gender,hair:2,hairColor:1,cloth:0});actor.x=game.player.x-60;actor.y=game.player.y+40;game.entityLayer.addChild(actor.view);game._loMercActor=actor}
+      catch{game._loMercActorFailed=true}
+    }
+    const actor=game._loMercActor;
+    const tx=game.player.x-60,ty=game.player.y+40;
+    if(actor){actor.x+=(tx-actor.x)*Math.min(1,dt*4);actor.y+=(ty-actor.y)*Math.min(1,dt*4);if(actor.view)actor.view.zIndex=actor.y;try{actor.update(dt,tx-actor.x,ty-actor.y)}catch{}}
+    const ox=actor?actor.x:tx,oy=actor?actor.y:ty;
+    const range=type.range+(m.upgrades.compass*150)+(m.mode==="hunt"?200:0);
+    let target=null,best=1e18;
+    for(const e of game.enemies??[]){if(e.dead||e.removed)continue;const d=(e.x-ox)**2+(e.y-oy)**2;if(d<best&&d<range*range){best=d;target=e}}
+    const baseDmg=(50+m.level*8+gs*.8)*type.mult;
+    const gainExp=n=>{m.exp+=n;let leveled=false;while(m.level<99&&m.exp>=100*m.level){m.exp-=100*m.level;m.level++;leveled=true}if(leveled||game._loMercSaveCd<=0){game._loMercSaveCd=30;const st=Pt();Object.assign(mercenaryOf(st),m);Yo(st);if(leveled)try{game.events.onAnnounce(`傭兵升到 Lv ${m.level}！`)}catch{}}};
+    gainExp(dt*2);
+    if(m.upgrades.backpack>0&&(game._loMercPackCd=(game._loMercPackCd??10)-dt)<=0){game._loMercPackCd=12-m.upgrades.backpack*2;try{game.vacuum(false)}catch{}}
+    if(game._loMercCd<=0){
+      if(m.type==="priest"&&game.hp<game.stats.maxHp*.9){
+        game._loMercCd=type.interval;const healLv=m.skills["priest:0"]??0;
+        game.healPlayer(80+m.level*12+gs+healLv*40);try{actor?.p?.cast()}catch{}
+      }else if(target){
+        game._loMercCd=type.interval;try{actor?.face?.(target.x,target.y);actor?.p?.attack()}catch{}
+        const splash=m.type==="mage"?5:1;let hit=0;
+        for(const e of game.enemies??[]){if(e.dead||hit>=splash)continue;if(splash===1&&e!==target)continue;if(splash>1&&Math.hypot(e.x-target.x,e.y-target.y)>160)continue;game.damageEnemy(e,baseDmg,{part:type.name,fromX:ox,fromY:oy});hit++}
+        gainExp(1);
+      }
+    }
+    if(game._loMercSkillCd<=0){
+      game._loMercSkillCd=8;
+      const learned=type.skills.map((sk,i)=>[i,m.skills[`${m.type}:${i}`]??0]).filter(x=>x[1]>0);
+      if(learned.length){
+        const [idx,lv]=learned[Math.floor(Math.random()*learned.length)];
+        if(m.type==="priest"){
+          if(idx===0)game.healPlayer((80+m.level*12+gs)*(1+lv*.3));
+          else if(idx===1)game.addBuff?.("speed",.08*lv,10,"merc_haste");
+          else if(idx===2)game.addBuff?.("blessing",.04*lv,15,"merc_blessing");
+          else if(idx===3)game.addBuff?.("immune",0,0,"merc_wall");
+          else if(target)game.damageEnemy(target,baseDmg*(2+lv),{part:"神聖之光",fromX:ox,fromY:oy});
+        }else if(target){
+          const aoe=[2,4].includes(idx)||m.type==="mage";
+          for(const e of game.enemies??[]){if(e.dead)continue;if(aoe?Math.hypot(e.x-target.x,e.y-target.y)>220:e!==target)continue;game.damageEnemy(e,baseDmg*(1.2+lv*.5),{part:type.skills[idx][0],fromX:ox,fromY:oy,knock:idx===1&&m.type==="warrior"?120:0})}
+          if(m.type==="warrior"&&idx===3)game.addBuff?.("blessing",.03*lv,10,"merc_shield");
+        }
+      }
+    }
+  }catch{}
 }
 
 function openCardSynth(characterId,onBack){
@@ -10841,7 +11000,212 @@ function RV(a){if(gi("npc-dialog"))return a.stopImmediatePropagation(),ve("npc-d
     ce.movePath = null;
   }
   LG(a,{onBack:()=>void tc(a),backLabel:inSouthGate ? "返回南門組隊聊天" : d("Volver a Prontera")});
-}async function os(a){if(Db())return T3();W&&cl();const e=st(a);if(!e)return jc();const t=document.querySelector("#loading .loading-text");if(t.textContent=d("Entrando en Prontera…"),gt("loading"),!ce&&await PR(a))return;!ce&&!W&&re.releaseScene([Hf]);const s=Zn(e);
+}// LO 主城聖誕佈置：12 月自動顯示；localStorage lo:xmas-decor=on/off 可強制開關，
+// 網址加 ?xmasdecor=1 也會顯示（測試用）。純裝飾 DOM canvas，pointer-events none，
+// 依主城 3D 投影定位，不擋 NPC、不影響操作。
+function loXmasTownDecor(town) {
+  try {
+    const forced = new URLSearchParams(location.search).get("xmasdecor");
+    const pref = localStorage.getItem("lo:xmas-decor");
+    const december = new Date().getMonth() === 11;
+    if (forced === "0" || pref === "off") return;
+    if (!(december || forced === "1" || pref === "on")) return;
+
+    // 聖誕期間主城播放既有 xmas BGM（assets/bgm/xmas.mp3）
+    try { H.music("xmas"); } catch {}
+    addEventListener("pointerdown", () => {
+      if (document.getElementById("lo-xmas-snow")) { try { H.unlock(); H.music("xmas"); } catch {} }
+    }, { once: true });
+
+    const cx = town.center.x, cy = town.center.y;
+    const canvas = document.createElement("canvas");
+    canvas.id = "lo-xmas-snow";
+    canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6";
+    document.body.appendChild(canvas);
+    const g = canvas.getContext("2d");
+    let W = 0, Hh = 0;
+    const resize = () => { W = canvas.width = innerWidth; Hh = canvas.height = innerHeight; };
+    resize();
+    addEventListener("resize", resize);
+
+    const bulbColors = ["#ff5252", "#ffd740", "#69f0ae", "#40c4ff", "#ff80ab", "#b388ff"];
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const ornaments = Array.from({ length: 46 }, (_, i) => {
+      const t = rnd();
+      return { x: (rnd() * 2 - 1) * 140 * (1 - t * 0.72) * 0.88, y: -70 - t * 330, c: bulbColors[i % bulbColors.length] };
+    });
+    const flakes = Array.from({ length: 110 }, () => ({
+      x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.6,
+      v: 0.014 + Math.random() * 0.03, sway: Math.random() * Math.PI * 2, sw: 0.4 + Math.random(),
+    }));
+
+    const proj = (dx, dy, lift = 0) => town.world3d.project(cx + dx, cy + dy, lift);
+    const scaleAt = (dx, dy) => {
+      const a = proj(dx, dy, 0), b = proj(dx, dy, 100);
+      return Math.max(0.05, Math.abs(a.y - b.y) / 100);
+    };
+    const onScreen = (p, m = 320) => p.x > -m && p.x < W + m && p.y > -m && p.y < Hh + m;
+
+    const ellipse = (x, y, rx, ry, fill) => {
+      g.beginPath(); g.ellipse(x, y, Math.abs(rx), Math.abs(ry), 0, 0, Math.PI * 2);
+      g.fillStyle = fill; g.fill();
+    };
+    const rect = (x, y, w, h, fill) => { g.fillStyle = fill; g.fillRect(x, y, w, h); };
+    const circle = (x, y, r, fill) => ellipse(x, y, r, r, fill);
+    const poly = (pts, fill) => {
+      g.beginPath();
+      pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+      g.closePath(); g.fillStyle = fill; g.fill();
+    };
+
+    const drawTree = (t) => {
+      const base = proj(0, -250);
+      if (!onScreen(base, 520)) return;
+      const s = scaleAt(0, -250);
+      const X = (v) => base.x + v * s, Y = (v) => base.y + v * s;
+      ellipse(X(0), Y(6), 120 * s, 26 * s, "rgba(0,0,0,.25)");
+      ellipse(X(0), Y(2), 128 * s, 30 * s, "rgba(255,255,255,.85)");
+      rect(X(-13), Y(-58), 26 * s, 62 * s, "#6d4c2f");
+      rect(X(-13), Y(-58), 8 * s, 62 * s, "#8a6238");
+      const layers = [
+        { w: 150, top: -215, bot: -52, color: "#1b5e35" },
+        { w: 122, top: -295, bot: -150, color: "#20703f" },
+        { w: 92, top: -365, bot: -240, color: "#26824a" },
+        { w: 58, top: -425, bot: -325, color: "#2e9455" },
+      ];
+      for (const L of layers) {
+        poly([[X(-L.w), Y(L.bot)], [X(L.w), Y(L.bot)], [X(L.w * 0.55), Y((L.top + L.bot) / 2)], [X(0), Y(L.top)], [X(-L.w * 0.55), Y((L.top + L.bot) / 2)]], L.color);
+        ellipse(X(-L.w * 0.45), Y(L.bot - 6), L.w * 0.34 * s, 9 * s, "rgba(255,255,255,.8)");
+        ellipse(X(L.w * 0.42), Y(L.bot - 10), L.w * 0.3 * s, 8 * s, "rgba(255,255,255,.7)");
+      }
+      g.beginPath();
+      g.moveTo(X(-118), Y(-92));
+      for (const [x, y] of [[118, -128], [-96, -188], [96, -222], [-70, -282], [70, -312], [-42, -362], [42, -388]]) g.lineTo(X(x), Y(y));
+      g.strokeStyle = "rgba(242,193,78,.9)"; g.lineWidth = Math.max(1.5, 5 * s); g.stroke();
+      for (const o of ornaments) {
+        circle(X(o.x), Y(o.y), 6.5 * s, o.c);
+        circle(X(o.x - 2), Y(o.y - 2), 2 * s, "rgba(255,255,255,.85)");
+      }
+      // 樹頂星星（呼吸縮放）
+      const pulse = 1 + Math.sin(t * 2.2) * 0.14;
+      circle(X(0), Y(-448), 36 * s * pulse, "rgba(255,236,179,.28)");
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const r = (i % 2 ? 13 : 30) * pulse, a = -Math.PI / 2 + i * Math.PI / 5;
+        pts.push([X(Math.cos(a) * r), Y(-448 + Math.sin(a) * r)]);
+      }
+      poly(pts, "#ffd740");
+    };
+
+    const drawGift = (dx, dy, sc, box, ribbon) => {
+      const base = proj(dx, dy);
+      if (!onScreen(base)) return;
+      const s = scaleAt(dx, dy) * sc;
+      const X = (v) => base.x + v * s, Y = (v) => base.y + v * s;
+      ellipse(X(0), Y(4), 30 * s, 8 * s, "rgba(0,0,0,.22)");
+      rect(X(-26), Y(-34), 52 * s, 36 * s, box);
+      rect(X(-29), Y(-44), 58 * s, 13 * s, box);
+      rect(X(-29), Y(-44), 58 * s, 5 * s, "rgba(255,255,255,.35)");
+      rect(X(-4), Y(-44), 8 * s, 46 * s, ribbon);
+      ellipse(X(-9), Y(-50), 9 * s, 5 * s, ribbon);
+      ellipse(X(9), Y(-50), 9 * s, 5 * s, ribbon);
+    };
+
+    const drawSnowman = (dx, dy, flip) => {
+      const base = proj(dx, dy);
+      if (!onScreen(base)) return;
+      const s = scaleAt(dx, dy);
+      const X = (v) => base.x + v * s, Y = (v) => base.y + v * s;
+      ellipse(X(0), Y(4), 46 * s, 12 * s, "rgba(0,0,0,.2)");
+      g.beginPath(); g.moveTo(X(-30), Y(-92)); g.lineTo(X(-62), Y(-122));
+      g.moveTo(X(30), Y(-92)); g.lineTo(X(60), Y(-116));
+      g.strokeStyle = "#6d4c2f"; g.lineWidth = Math.max(1.5, 5 * s); g.stroke();
+      circle(X(0), Y(-34), 38 * s, "#ffffff");
+      circle(X(0), Y(-92), 28 * s, "#f4f9ff");
+      circle(X(0), Y(-134), 20 * s, "#ffffff");
+      circle(X(-7), Y(-140), 2.6 * s, "#263238");
+      circle(X(7), Y(-140), 2.6 * s, "#263238");
+      poly([[X(0), Y(-133)], [X(26 * flip), Y(-128)], [X(0), Y(-124)]], "#fb8c00");
+      circle(X(-13), Y(-128), 4.5 * s, "rgba(255,171,145,.8)");
+      circle(X(13), Y(-128), 4.5 * s, "rgba(255,171,145,.8)");
+      rect(X(-21), Y(-118), 42 * s, 10 * s, "#c62828");
+      rect(X(flip > 0 ? 8 : -19), Y(-110), 11 * s, 34 * s, "#c62828");
+      rect(X(flip > 0 ? 8 : -19), Y(-84), 11 * s, 5 * s, "#ffd740");
+      circle(X(0), Y(-96), 3.4 * s, "#37474f");
+      circle(X(0), Y(-80), 3.4 * s, "#37474f");
+      poly([[X(-19), Y(-148)], [X(19), Y(-148)], [X(34 * flip), Y(-172)]], "#c62828");
+      rect(X(-21), Y(-154), 42 * s, 9 * s, "#ffffff");
+      circle(X(34 * flip), Y(-172), 7 * s, "#ffffff");
+    };
+
+    const drawGarland = (x1, y1, x2, y2, sag, t, phase) => {
+      const a = proj(x1, y1, 260), b = proj(x2, y2, 260);
+      if (!onScreen(a, 700) && !onScreen(b, 700)) return;
+      const N = 26, pts = [];
+      for (let i = 0; i <= N; i++) {
+        const u = i / N;
+        pts.push([a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u + Math.sin(u * Math.PI) * sag]);
+      }
+      g.beginPath();
+      pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+      g.strokeStyle = "rgba(46,74,52,.9)"; g.lineWidth = 2.5; g.stroke();
+      const tw = 0.75 + Math.sin(t * 3.1 + phase) * 0.25;
+      for (let i = 1; i < N; i++) {
+        const [x, y] = pts[i], c = bulbColors[i % bulbColors.length];
+        g.globalAlpha = 0.3 * tw; circle(x, y + 7, 9, c);
+        g.globalAlpha = tw; circle(x, y + 7, 4.6, c);
+        g.globalAlpha = 1; rect(x - 2, y - 1, 4, 5, "#37474f");
+      }
+    };
+
+    let raf = 0, last = performance.now(), alive = true;
+    const tick = (now) => {
+      if (!alive) return;
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (document.hidden) return;
+      const t = now / 1000;
+      g.clearRect(0, 0, W, Hh);
+      try {
+        drawGarland(-560, -150, 560, -150, 56, t, 0);
+        drawTree(t);
+        drawSnowman(-445, -40, 1);
+        drawSnowman(455, -60, -1);
+        drawGift(-105, -205, 1.1, "#c62828", "#ffd740");
+        drawGift(112, -198, 0.95, "#1565c0", "#ffffff");
+        drawGift(-62, -178, 0.8, "#2e7d32", "#ff5252");
+        drawGift(66, -172, 0.72, "#6a1b9a", "#ffd740");
+        drawGift(-560, 250, 0.9, "#ad1457", "#ffffff");
+        drawGift(565, 262, 0.9, "#00838f", "#ffd740");
+        drawGarland(-580, 190, 580, 190, 64, t, 2.1);
+        drawGarland(-560, 520, 560, 520, 56, t, 4.2);
+      } catch {}
+      g.fillStyle = "rgba(255,255,255,.9)";
+      g.beginPath();
+      for (const f of flakes) {
+        f.y += f.v * dt;
+        f.sway += dt * f.sw;
+        if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+        const x = (f.x + Math.sin(f.sway) * 0.012) * W;
+        g.moveTo(x + f.r, f.y * Hh);
+        g.arc(x, f.y * Hh, f.r, 0, Math.PI * 2);
+      }
+      g.fill();
+    };
+    raf = requestAnimationFrame(tick);
+    town.cleanup.push(() => {
+      alive = false;
+      cancelAnimationFrame(raf);
+      removeEventListener("resize", resize);
+      canvas.remove();
+    });
+  } catch (err) {
+    console.warn("xmas decor", err);
+  }
+}
+async function os(a){if(Db())return T3();W&&cl();const e=st(a);if(!e)return jc();const t=document.querySelector("#loading .loading-text");if(t.textContent=d("Entrando en Prontera…"),gt("loading"),!ce&&await PR(a))return;!ce&&!W&&re.releaseScene([Hf]);const s=Zn(e);
   let n,o;
   for (;;) {
     try {
@@ -10855,7 +11219,7 @@ function RV(a){if(gi("npc-dialog"))return a.stopImmediatePropagation(),ve("npc-d
       }
     }
   }
-  Gt.hide(),Ws();const i=ce=new mU(n,Oc(e),o,e.name,Es);ce.setPet(Zn(e)&&oo(Zn(e)));const r=ce.world3d.whenReady();r.then(()=>{if(ce===i){ve("loading");mountTownExtensions(Hf,a)}}),e.dev||r.then(()=>ce===i&&i.goOnline(e.name,Yf(e),WA(e))),e.dev||(Dv=window.setInterval(()=>{if(ce!==i||XB()<CV)return;Ws(),WB(),Yc(),playEntryMusic(),Gt.welcome(),qe(d("Ausente"),`<p>${d("Has estado 5 minutos sin moverte y has salido del juego. Pulsa Jugar para volver; si el servidor está lleno, entrarás por la cola.")}</p>`,[{label:d("Aceptar"),primary:!0}]);const l=document.getElementById("npc-dialog");l.classList.add("over-splash"),od().then(()=>l.classList.remove("over-splash"))},TV)),Fv=!1,ce.ipLimitHook=l=>{if(ce!==i)return;Ws(),Yc(),playEntryMusic(),Gt.welcome();const c=l.startsWith("wait:");(l==="max"||c)&&qe(d("Otra cuenta de tu red"),c?`<p>${d("Otra cuenta de tu misma red (la misma conexión a internet) ha entrado hace poco. Para evitar granjas de cuentas, entre una cuenta y la siguiente tienen que pasar {m} minutos.",{m:10})}</p>`:`<p>${d("Desde tu misma red (la misma conexión a internet) ya hay {n} cuentas jugando, el máximo a la vez.",{n:3})}</p><p><b>${d("Entrarás solo cuando una de ellas lleve {m} minutos fuera del juego.",{m:5})}</b></p>`,[{label:d("Aceptar"),primary:!0}]),Ov(jc)},ce.partyHooks={describe:l=>GV(a,l),start:l=>UV(a,l),blocked:l=>L3(a,l),view:l=>KV(a,l)},pc=a,document.body.classList.add("in-lobby"),ce.addNpc("vendor","npc_vendor",d("Vendedor de minerales"),d("Hablar con el vendedor"),475,584,3,()=>KU(()=>{},a)),ce.addNpc("armory","npc_weapons",d(YA),d("Hablar con el armero"),362,720,3,()=>VU(a)),ce.addNpc("smith","npc_smith",d("Herrero Hollgrehenn"),d("Hablar con el herrero"),652,408,3,()=>WU(a,()=>void tc(a))),ce.addNpc("jeweler","npc_jeweler",d(XU),d("Hablar con el joyero"),560,496,3,()=>QU(a,()=>void tc(a))),ce.addNpc("captain","npc_knight",d("Capitán de expediciones"),d("Hablar con el capitán"),141,378,0,()=>OV(a)),ce.setNpcAlert("captain",$G(e)),ce.addNpc("chronicle","npc_minister",d("Cronista de hazañas"),d("Hablar con el cronista"),-153,384,6,()=>RG(()=>ce==null?void 0:ce.setNpcAlert("chronicle",!1))),ce.setNpcAlert("chronicle",AI().length>0),ce.addNpc("petkeeper","npc_petkeeper",d("Cuidadora de pets"),d("Hablar con la cuidadora"),-250,352,6,()=>f9(()=>void tc(a))),ce.addNpc("festival","npc_lantern_girl",d("Anfitriona del Festival"),d("Hablar con la anfitriona"),377,135,0,()=>x9(e.dev?null:isStandaloneGame()?localFestivalControls:{info:cT,roll:(l,c)=>$B(l,a,c),craft:EB,lit:dT,light:uT},()=>FV(a))),ce.addNpc(XMAS_NPC.id,XMAS_NPC.sprite,d(XMAS_NPC.name),d(XMAS_NPC.talk),XMAS_NPC.x,XMAS_NPC.y,XMAS_NPC.dir,()=>xmasPanel(a)),e.dev||(ce.addNpc("presets","npc_kafra",d("Kafra de presets"),d("Hablar con la Kafra"),-362,720,5,()=>talkToPresetKafra(a)),ce.setNpcAlert("presets",!presetKafraSeen)),ce.addNpc("stylist","npc_stylist",d("Estilista"),d("Hablar con el estilista"),-475,584,5,()=>b9(a,()=>void tc(a))),ce.addNpc("librarian","npc_librarian",d("Bibliotecario"),d("Hablar con el bibliotecario"),-211,910,0,()=>i3()),ce.addNpc("cardsynth","npc_jester",S("Sintetizador de cartas","Card Synthesizer","卡片合成師","Sintetizador de cartas","カード合成師"),S("Fusionar cartas","Synthesize cards","合成卡片","Fundir cartas","カードを合成"),-652,720,7,()=>openCardSynth(a,()=>void tc(a)));ce.addNpc("cardrecycle","npc_vending",S("Reciclador de cartas","Card Recycler","卡片回收師","Reciclador de cartas","カード回収師"),S("Reciclar y sacar cartas","Recycle & draw cards","回收與抽卡","Reciclar e sortear","回収とガチャ"),652,720,1,()=>openCardRecycle(a,()=>void tc(a)));ce.addNpc("rebirth","npc_bishop",S("Maestra del renacimiento","Rebirth Master","轉生師","Mestra do renascimento","転生師"),S("Renacer","Rebirth","轉生","Renascimento","転生する"),0,910,3,()=>openRebirth(a,()=>void tc(a)));ce.addNpc("talentmaster","npc_lady",S("Maestra de talentos","Talent Master","百頁宗師","Mestra de talentos","才能師"),S("Cambiar especialización","Change specialization","更換專精","Trocar especialização","専門化を変更"),422,910,3,()=>openTalentMaster(a,()=>void tc(a)));ce.addNpc("lomailbox","npc_postman","郵件箱","查看郵件",211,910,3,()=>openMailbox(a,()=>void tc(a)));ce.setNpcAlert("lomailbox",loMailUnread()>0);ce.addNpc("kafrastaff","npc_kafra",S("Empleada Kafra","Kafra Staff","卡普拉職員","Empregada Kafra","カプラ職員"),S("Usar el almacén","Use storage","使用倉庫","Usar o armazém","倉庫を使う"),475,720,3,()=>openKafra(a,()=>void tc(a)));ce.addNpc("tower","npc_tower",d("Guardián de la Torre"),d("Hablar con el guardián"),-652,408,7,()=>m9(a,(l,c)=>{const u=st(a);u&&(Ws(),Zi(u,void 0,{...An},"endless",null,1,null,l??null,c??null))}));{const l=ce;Ta(eV,aV,sV).then(c=>{ce===l&&l.addAvatarNpc("event",_e(tV),c,specialDungeonNpcName(),d("Hablar con {name}",{name:specialDungeonNpcName()}),259,257,0,()=>zV(a))}).catch(()=>{})}document.getElementById("lobby-char").onclick=()=>A3(a),Ah(a)&&j3(e,null),document.getElementById("lobby-switch").onclick=()=>{Ws(),jc()};
+  Gt.hide(),Ws();const i=ce=new mU(n,Oc(e),o,e.name,Es);loXmasTownDecor(i);ce.setPet(Zn(e)&&oo(Zn(e)));const r=ce.world3d.whenReady();r.then(()=>{if(ce===i){ve("loading");mountTownExtensions(Hf,a)}}),e.dev||r.then(()=>ce===i&&i.goOnline(e.name,Yf(e),WA(e))),e.dev||(Dv=window.setInterval(()=>{if(ce!==i||XB()<CV)return;Ws(),WB(),Yc(),playEntryMusic(),Gt.welcome(),qe(d("Ausente"),`<p>${d("Has estado 5 minutos sin moverte y has salido del juego. Pulsa Jugar para volver; si el servidor está lleno, entrarás por la cola.")}</p>`,[{label:d("Aceptar"),primary:!0}]);const l=document.getElementById("npc-dialog");l.classList.add("over-splash"),od().then(()=>l.classList.remove("over-splash"))},TV)),Fv=!1,ce.ipLimitHook=l=>{if(ce!==i)return;Ws(),Yc(),playEntryMusic(),Gt.welcome();const c=l.startsWith("wait:");(l==="max"||c)&&qe(d("Otra cuenta de tu red"),c?`<p>${d("Otra cuenta de tu misma red (la misma conexión a internet) ha entrado hace poco. Para evitar granjas de cuentas, entre una cuenta y la siguiente tienen que pasar {m} minutos.",{m:10})}</p>`:`<p>${d("Desde tu misma red (la misma conexión a internet) ya hay {n} cuentas jugando, el máximo a la vez.",{n:3})}</p><p><b>${d("Entrarás solo cuando una de ellas lleve {m} minutos fuera del juego.",{m:5})}</b></p>`,[{label:d("Aceptar"),primary:!0}]),Ov(jc)},ce.partyHooks={describe:l=>GV(a,l),start:l=>UV(a,l),blocked:l=>L3(a,l),view:l=>KV(a,l)},pc=a,document.body.classList.add("in-lobby"),ce.addNpc("vendor","npc_vendor",d("Vendedor de minerales"),d("Hablar con el vendedor"),475,584,3,()=>KU(()=>{},a)),ce.addNpc("armory","npc_weapons",d(YA),d("Hablar con el armero"),362,720,3,()=>VU(a)),ce.addNpc("smith","npc_smith",d("Herrero Hollgrehenn"),d("Hablar con el herrero"),652,408,3,()=>WU(a,()=>void tc(a))),ce.addNpc("jeweler","npc_jeweler",d(XU),d("Hablar con el joyero"),560,496,3,()=>QU(a,()=>void tc(a))),ce.addNpc("captain","npc_knight",d("Capitán de expediciones"),d("Hablar con el capitán"),141,378,0,()=>OV(a)),ce.setNpcAlert("captain",$G(e)),ce.addNpc("chronicle","npc_minister",d("Cronista de hazañas"),d("Hablar con el cronista"),-153,384,6,()=>RG(()=>ce==null?void 0:ce.setNpcAlert("chronicle",!1))),ce.setNpcAlert("chronicle",AI().length>0),ce.addNpc("petkeeper","npc_petkeeper",d("Cuidadora de pets"),d("Hablar con la cuidadora"),-250,352,6,()=>f9(()=>void tc(a))),ce.addNpc("festival","npc_lantern_girl",d("Anfitriona del Festival"),d("Hablar con la anfitriona"),377,135,0,()=>x9(e.dev?null:isStandaloneGame()?localFestivalControls:{info:cT,roll:(l,c)=>$B(l,a,c),craft:EB,lit:dT,light:uT},()=>FV(a))),ce.addNpc(XMAS_NPC.id,XMAS_NPC.sprite,d(XMAS_NPC.name),d(XMAS_NPC.talk),XMAS_NPC.x,XMAS_NPC.y,XMAS_NPC.dir,()=>xmasPanel(a)),e.dev||(ce.addNpc("presets","npc_kafra",d("Kafra de presets"),d("Hablar con la Kafra"),-362,720,5,()=>talkToPresetKafra(a)),ce.setNpcAlert("presets",!presetKafraSeen)),ce.addNpc("stylist","npc_stylist",d("Estilista"),d("Hablar con el estilista"),-475,584,5,()=>b9(a,()=>void tc(a))),ce.addNpc("librarian","npc_librarian",d("Bibliotecario"),d("Hablar con el bibliotecario"),-211,910,0,()=>i3()),ce.addNpc("cardsynth","npc_jester",S("Sintetizador de cartas","Card Synthesizer","卡片合成師","Sintetizador de cartas","カード合成師"),S("Fusionar cartas","Synthesize cards","合成卡片","Fundir cartas","カードを合成"),-652,720,7,()=>openCardSynth(a,()=>void tc(a)));ce.addNpc("cardrecycle","npc_vending",S("Reciclador de cartas","Card Recycler","卡片回收師","Reciclador de cartas","カード回収師"),S("Reciclar y sacar cartas","Recycle & draw cards","回收與抽卡","Reciclar e sortear","回収とガチャ"),652,720,1,()=>openCardRecycle(a,()=>void tc(a)));ce.addNpc("rebirth","npc_bishop",S("Maestra del renacimiento","Rebirth Master","轉生師","Mestra do renascimento","転生師"),S("Renacer","Rebirth","轉生","Renascimento","転生する"),0,910,3,()=>openRebirth(a,()=>void tc(a)));ce.addNpc("mercenary","npc_knight",S("Capitán mercenario","Mercenary Captain","傭兵團長","Capitão mercenário","傭兵団長"),S("Contratar mercenario","Hire a mercenary","雇用傭兵","Contratar mercenário","傭兵を雇う"),-422,910,5,()=>openMercenary(a,()=>void tc(a)));ce.addNpc("talentmaster","npc_lady",S("Maestra de talentos","Talent Master","百業宗師","Mestra de talentos","才能師"),S("Cambiar especialización","Change specialization","更換專精","Trocar especialização","専門化を変更"),422,910,3,()=>openTalentMaster(a,()=>void tc(a)));ce.addNpc("lomailbox","npc_postman","郵件箱","查看郵件",211,910,3,()=>openMailbox(a,()=>void tc(a)));ce.setNpcAlert("lomailbox",loMailUnread()>0);ce.addNpc("kafrastaff","npc_kafra",S("Empleada Kafra","Kafra Staff","卡普拉職員","Empregada Kafra","カプラ職員"),S("Usar el almacén","Use storage","使用倉庫","Usar o armazém","倉庫を使う"),475,720,3,()=>openKafra(a,()=>void tc(a)));ce.addNpc("tower","npc_tower",d("Guardián de la Torre"),d("Hablar con el guardián"),-652,408,7,()=>m9(a,(l,c)=>{const u=st(a);u&&(Ws(),Zi(u,void 0,{...An},"endless",null,1,null,l??null,c??null))}));{const l=ce;Ta(eV,aV,sV).then(c=>{ce===l&&l.addAvatarNpc("event",_e(tV),c,specialDungeonNpcName(),d("Hablar con {name}",{name:specialDungeonNpcName()}),259,257,0,()=>zV(a))}).catch(()=>{})}document.getElementById("lobby-char").onclick=()=>A3(a),Ah(a)&&j3(e,null),document.getElementById("lobby-switch").onclick=()=>{Ws(),jc()};
   if (isStandaloneGame()) ce.addNpc("skilltest", "npc_librarian", "技能測試場", "與技能測試場交談", 320, 440, 3, () => offerPractice(a));
   const townEntry = document.getElementById("lobby-town");
   townEntry.hidden = !isStandaloneGame();
