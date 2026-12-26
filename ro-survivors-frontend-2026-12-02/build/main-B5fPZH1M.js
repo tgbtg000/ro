@@ -662,7 +662,7 @@ function HI(a) {
   // Character and shared inventory writes include settlement, upgrades and crafting.
   if (a === Cw || a === Ir) notifyCloudCheckpoint();
   return true;
-}function Tn(){const a=Lw(xa(Cw));return Array.isArray(a)?a.filter(e=>e&&e.id&&e.look):[]}function Pt(){var t;const a=Lw(xa(Ir));if(a){const s={inventory:a.inventory??[],cards:a.cards??{},cardPlus:a.cardPlus??{},cardFusion:a.cardFusion??{},mailbox:a.mailbox??null,recyclePoints:a.recyclePoints??{},recycleDraw:a.recycleDraw??{},buyback:a.buyback??[],kafra:a.kafra??0,materials:a.materials??{},unlocks:a.unlocks??[]};return a.jewels&&(s.jewels=a.jewels),a.dust!==void 0&&(s.dust=a.dust),a.prizeEnd&&(s.prizeEnd=a.prizeEnd),PL(a.prizeEnd),s}const e={inventory:[],cards:{},kafra:0,materials:{},unlocks:[]};if(xa(Ir)!==Ir)return e;for(const s of Tn()){for(const n of s.inventory??[])e.inventory.push((t=Ae[n.itemId])!=null&&t.starter?{...n,owner:s.id}:n);for(const[n,o]of Object.entries(s.cards??{}))e.cards[Number(n)]=(e.cards[Number(n)]??0)+o}return jw(xa(Ir),e),sd(Tn()),e}function Yo(stash) {  KI(stash.inventory);
+}function Tn(){const a=Lw(xa(Cw));return Array.isArray(a)?a.filter(e=>e&&e.id&&e.look):[]}function Pt(){var t;const a=Lw(xa(Ir));if(a){const s={inventory:a.inventory??[],cards:a.cards??{},cardPlus:a.cardPlus??{},cardFusion:a.cardFusion??{},mailbox:a.mailbox??null,recyclePoints:a.recyclePoints??{},recycleDraw:a.recycleDraw??{},buyback:a.buyback??[],kafraStorage:a.kafraStorage??null,kafra:a.kafra??0,materials:a.materials??{},unlocks:a.unlocks??[]};return a.jewels&&(s.jewels=a.jewels),a.dust!==void 0&&(s.dust=a.dust),a.prizeEnd&&(s.prizeEnd=a.prizeEnd),PL(a.prizeEnd),s}const e={inventory:[],cards:{},kafra:0,materials:{},unlocks:[]};if(xa(Ir)!==Ir)return e;for(const s of Tn()){for(const n of s.inventory??[])e.inventory.push((t=Ae[n.itemId])!=null&&t.starter?{...n,owner:s.id}:n);for(const[n,o]of Object.entries(s.cards??{}))e.cards[Number(n)]=(e.cards[Number(n)]??0)+o}return jw(xa(Ir),e),sd(Tn()),e}function Yo(stash) {  KI(stash.inventory);
   if (!jw(xa(Ir), stash)) return;
   const previous = Pw === Qr() ? Qm : null;
   const collected = [];
@@ -9713,6 +9713,70 @@ function openRebirth(character,onBack){
   render();
 }
 
+// LO talent master: change specialization / third-job branch for 100,000 Kafra Points.
+// Refunds all points in that tree; the next point spent in the talent panel picks the new branch.
+const LO_TALENT_MASTER_PRICE = 100000;
+function openTalentMaster(character,onBack){
+  let overlay=document.getElementById("lo-talentmaster-overlay");
+  if(!overlay){overlay=document.createElement("div");overlay.id="lo-talentmaster-overlay";
+    overlay.style.cssText="position:fixed;inset:0;background:rgba(20,30,55,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box";
+    document.body.appendChild(overlay);const escH=e=>{if(e.key==="Escape"&&document.getElementById("lo-talentmaster-overlay")){e.stopPropagation();overlay.remove();document.removeEventListener("keydown",escH,true);onBack&&onBack()}};document.addEventListener("keydown",escH,true)}
+  const price=LO_TALENT_MASTER_PRICE;
+  const render=()=>{
+    const a=character,kafra=Ho();
+    const jobName=Ju(a);
+    const chosen=chosenSpecializations(a);
+    const branches=yc[a.job]??[];
+    const specNames=chosen.map(b=>branches[b]?.name).filter(Boolean);
+    const third=hasThirdJob(a)?thirdJobFor(a):null;
+    const thirdBranch=third?thirdBranchOf(a):null;
+    const thirdBranches=third?thirdBranchesFor(third.id):[];
+    const thirdName=thirdBranch!==null?glastText(thirdBranches[thirdBranch]?.en??"",thirdBranches[thirdBranch]?.zh??""):"";
+    const canSpec=chosen.length>0&&kafra>=price;
+    const canThird=thirdBranch!==null&&kafra>=price;
+    const row=(k,v)=>`<div style="display:flex;justify-content:space-between;padding:7px 10px;border-top:1px solid #d7e0f2"><span>${k}</span><b>${v}</b></div>`;
+    overlay.innerHTML=`<div class="ro-window" style="width:min(640px,94vw);max-width:94vw;height:min(560px,86dvh);max-height:86dvh;display:flex;flex-direction:column;box-sizing:border-box;font-family:inherit;color:#24304d;background:linear-gradient(180deg,#fdfdff,#f2f5fc 60%,#eef2fa);border:1px solid #a3b2db;border-radius:12px;overflow:hidden">
+      <div class="ro-title" style="background:linear-gradient(180deg,#7ea6e8,#4d6fbf);color:#fff;padding:9px 16px;font-weight:800">✦ ${S("Maestra de talentos","Talent Master","百頁宗師","Mestra de talentos","才能師")}</div>
+      <div style="overflow:auto;padding:14px 16px;min-height:0">
+      <p style="margin:0 0 12px;color:#4a5878;line-height:1.6">${S(`You are now ${jobName}.`,`You are now ${jobName}.`,`你現在是 ${jobName}。`,`Você agora é ${jobName}.`,`現在は${jobName}です。`)}</p>
+      <div style="background:#fff;border:1px solid #d7e0f2;border-radius:8px">
+      ${row(S("Especialización","Specialization","專精","Especialização","専門化"),specNames.length?specNames.join(" / "):S("Sin elegir","Not chosen","尚未選擇","Não escolhida","未選択"))}
+      ${third?row(S("Rama de tercer job","Third-job branch","三轉支線","Ramo de terceira classe","三次職の枝"),thirdName||S("Sin elegir","Not chosen","尚未選擇","Não escolhido","未選択")):""}
+      ${row(S("Puntos Kafra","Kafra Points","卡普拉點數","Pontos Kafra","カプラポイント"),kafra.toLocaleString())}
+      </div>
+      <p style="color:#4a5878;line-height:1.6">${S(`Changing a specialization costs ${price.toLocaleString()} Kafra Points: all points in that talent tree are refunded, then go back to the talent page and spend your first point to decide the new specialization. You have ${kafra.toLocaleString()}.`,`Changing a specialization costs ${price.toLocaleString()} Kafra Points: all points in that talent tree are refunded, then go back to the talent page and spend your first point to decide the new specialization. You have ${kafra.toLocaleString()}.`,`更換專精要 ${price.toLocaleString()} 卡普拉點數：退回該天賦樹的所有點數，回到天賦頁點下第一點就決定新的專精，你有 ${kafra.toLocaleString()} 點。`,`Trocar especialização custa ${price.toLocaleString()} Pontos Kafra: os pontos da árvore são devolvidos.`,`専門化の変更は${price.toLocaleString()}カプラポイント。そのツリーのポイントが返還されます。`)}</p>
+      <p style="color:#2f5fb3;line-height:1.6">${S("Note: only the chosen tree is reset. Other talent pages keep their specialization and points.","Note: only the chosen tree is reset. Other talent pages keep their specialization and points.","注意：只會重置目前選的那棵天賦樹，其他天賦頁仍保留原本的專精與配點。","Nota: só a árvore escolhida é reiniciada.","注意：選んだツリーだけリセットされます。")}</p>
+      ${kafra<price?`<p style="color:#b03a3a;font-weight:700">${S("Not enough Kafra Points.","Not enough Kafra Points.","卡普拉點數不足。","Pontos Kafra insuficientes.","カプラポイント不足。")}</p>`:""}
+      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px">
+        <button id="lo-tm-close" class="ro-btn">${S("Cerrar","Close","關閉","Fechar","閉じる")}</button>
+        ${third?`<button id="lo-tm-third" class="ro-btn" ${canThird?"":"disabled"}>${S(`Change ${glastText(third.en,third.zh)} branch`,`Change ${glastText(third.en,third.zh)} branch`,`換 ${glastText(third.en,third.zh)} 專精`,`Trocar ramo`,`${glastText(third.en,third.zh)}の枝を変更`)} (${price.toLocaleString()})</button>`:""}
+        <button id="lo-tm-spec" class="ro-btn primary" ${canSpec?"":"disabled"}>${S(`Change ${La(FI(a),a.look.gender)} specialization`,`Change ${La(FI(a),a.look.gender)} specialization`,`換 ${La(FI(a),a.look.gender)} 專精`,`Trocar especialização`,`${La(FI(a),a.look.gender)}の専門化を変更`)} (${price.toLocaleString()})</button>
+      </div></div></div>`;
+    overlay.style.display="flex";
+    overlay.querySelector("#lo-tm-close").onclick=()=>{overlay.remove();onBack?.()};
+    const specBtn=overlay.querySelector("#lo-tm-spec");
+    if(specBtn)specBtn.onclick=()=>{
+      const cur=chosenSpecializations(character);
+      if(!cur.length||Ho()<price)return;
+      if(!confirm(S(`Change specialization for ${price.toLocaleString()} Kafra Points? Points in ${specNames.join(" / ")} are refunded; spend your first point in the talent page to pick the new specialization.`,`Change specialization for ${price.toLocaleString()} Kafra Points? Points in ${specNames.join(" / ")} are refunded; spend your first point in the talent page to pick the new specialization.`,`確定花 ${price.toLocaleString()} 卡普拉點數更換專精？${specNames.join(" / ")} 的點數會退回，回到天賦頁點第一點決定新專精。`,`Trocar por ${price.toLocaleString()}?`,`${price.toLocaleString()}で変更しますか？`)))return;
+      qw(-price);
+      for(const id of Object.keys(character.talents)){const talent=It[id];if(talent?.job===character.job&&!talent.third&&cur.includes(talent.branch))delete character.talents[id];}
+      delete character.spec;delete character.secondarySpec;
+      io(character);render();
+    };
+    const thirdBtn=overlay.querySelector("#lo-tm-third");
+    if(thirdBtn)thirdBtn.onclick=()=>{
+      if(thirdBranchOf(character)===null||Ho()<price)return;
+      if(!confirm(S(`Change third-job branch for ${price.toLocaleString()} Kafra Points? Mastery points in ${thirdName} are refunded; pick the new branch in the talent page.`,`Change third-job branch for ${price.toLocaleString()} Kafra Points? Mastery points in ${thirdName} are refunded; pick the new branch in the talent page.`,`確定花 ${price.toLocaleString()} 卡普拉點數更換三轉支線？${thirdName} 的精通點數會退回，回到天賦頁選新支線。`,`Trocar ramo por ${price.toLocaleString()}?`,`${price.toLocaleString()}で枝を変更しますか？`)))return;
+      qw(-price);
+      for(const id of Object.keys(character.talents))if(It[id]?.third)delete character.talents[id];
+      delete character.thirdBranch;
+      io(character);render();
+    };
+  };
+  render();
+}
+
 function openCardSynth(characterId,onBack){
   let overlay=document.getElementById("card-synth-overlay");
   if(!overlay){overlay=document.createElement("div");overlay.id="card-synth-overlay";
@@ -9838,6 +9902,93 @@ function openMailbox(characterId,onBack){
     if(del)del.onclick=()=>{const st2=Pt(),mm=loMailbox(st2).find(m=>m.id===sel);if(!mm)return;
       if(mm.attach&&!mm.claimed&&!confirm("這封信有未領取附件，確定刪除？"))return;
       st2.mailbox=loMailbox(st2).filter(m=>m.id!==sel);sel=null;Yo(st2);render()};
+  };
+  render();
+}
+
+// Kafra staff + storage (LO server)
+function kafraStorageOf(stash){let k=stash.kafraStorage;if(!k||typeof k!=="object")k={pages:1,items:[]};k.pages=Math.max(1,k.pages??1);k.items=Array.isArray(k.items)?k.items:[];stash.kafraStorage=k;return k}
+const KAFRA_EXPAND_COSTS=[50000,200000,500000,1000000,2000000,4000000];
+function openKafra(characterId,onBack){
+  let overlay=document.getElementById("lo-kafra-overlay");
+  if(!overlay){overlay=document.createElement("div");overlay.id="lo-kafra-overlay";
+    overlay.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box";
+    document.body.appendChild(overlay);
+    const escH=e=>{if(e.key==="Escape"&&document.getElementById("lo-kafra-overlay")){e.stopPropagation();overlay.remove();document.removeEventListener("keydown",escH,true);onBack&&onBack()}};
+    document.addEventListener("keydown",escH,true)}
+  let mode="talk",cat="all",query="";
+  const cats=[["all","全部"],["weapon","武器"],["headgear","頭部"],["armor","鎧甲"],["shield","盾牌"],["garment","披肩"],["shoes","鞋子"],["accessory","飾品"]];
+  const equippedUids=()=>{const set=new Set();for(const c of Tn())for(const u of Object.values(c.equipped??{}))u&&set.add(u);return set};
+  const canStore=(item,eq)=>{const def=Ae[item.itemId];return def&&!def.starter&&!eq.has(item.uid)};
+  const render=()=>{
+    overlay.style.display="flex";
+    if(mode==="talk"){
+      overlay.innerHTML=`<div class="ro-window" style="background:#eef4fc;color:#1d2b45;border-radius:14px;width:min(560px,94vw);max-height:86dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.35)">
+        <div class="ro-title" style="background:linear-gradient(#7fb2e5,#4a7fc1);color:#fff;padding:12px 18px;font-weight:700">◆ 卡普拉職員</div>
+        <div style="padding:18px;line-height:1.8">目前主城：<b style="color:#2b6cb0">普隆德拉</b><br>這裡就是你的主城。需要使用倉庫服務嗎？</div>
+        <div style="padding:12px 18px;text-align:right;border-top:1px solid #c9d9ee">
+          <button class="ro-btn" id="lo-kafra-open" style="background:#4a7fc1;color:#fff">開啟倉庫</button>
+          <button class="ro-btn" id="lo-kafra-cancel">取消</button></div></div>`;
+      overlay.querySelector("#lo-kafra-open").onclick=()=>{mode="storage";render()};
+      overlay.querySelector("#lo-kafra-cancel").onclick=()=>{overlay.remove();onBack?.()};
+      return;
+    }
+    const stash=Pt(),ks=kafraStorageOf(stash),cap=ks.pages*100,eq=equippedUids();
+    const bag=(stash.inventory??[]).filter(it=>canStore(it,eq))
+      .filter(it=>cat==="all"||Ae[it.itemId]?.slot===cat)
+      .filter(it=>!query||ea(it).toLowerCase().includes(query.toLowerCase()));
+    const cost=KAFRA_EXPAND_COSTS[Math.min(ks.pages-1,KAFRA_EXPAND_COSTS.length-1)];
+    const cell=(it,act)=>`<button data-${act}="${it.uid}" title="${ea(it)}" style="display:block;width:100%;text-align:left;background:#fff;border:1px solid #c9d9ee;border-radius:8px;padding:7px 9px;margin-bottom:5px;cursor:pointer;color:#1d2b45;font-size:.92em">${ea(it)}<span style="opacity:.65"> · GS ${Xo(it)}</span></button>`;
+    overlay.innerHTML=`<div class="ro-window" style="background:#eef4fc;color:#1d2b45;border-radius:14px;width:min(920px,96vw);max-width:96vw;height:min(600px,88dvh);max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.35)">
+      <div class="ro-title" style="background:linear-gradient(#7fb2e5,#4a7fc1);color:#fff;padding:12px 18px;font-weight:700">◆ 卡普拉倉庫 <span style="float:right;font-weight:400">${(stash.kafra??0).toLocaleString()} 卡普拉點數</span></div>
+      <div style="padding:10px 14px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        ${cats.map(([id,name])=>`<button class="ro-btn" data-cat="${id}" style="${cat===id?"background:#4a7fc1;color:#fff":""}">${name}</button>`).join("")}
+        <input id="lo-kafra-search" placeholder="搜尋名稱..." value="${query.replace(/"/g,"&quot;")}" style="flex:1;min-width:120px;padding:7px 10px;border:1px solid #c9d9ee;border-radius:8px">
+      </div>
+      <div style="display:flex;min-height:0;flex:1;gap:0">
+        <div style="flex:1;overflow:auto;padding:12px 14px;border-right:1px solid #c9d9ee">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>背包裝備 ${bag.length} 件</b>
+          <button class="ro-btn" id="lo-kafra-deposit-all">存入全部沒穿的</button></div>
+          ${bag.length?bag.map(it=>cell(it,"deposit")).join(""):`<p style="opacity:.7">沒有可存入的裝備。穿在身上的、初始裝備不能存。</p>`}
+        </div>
+        <div style="flex:1;overflow:auto;padding:12px 14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>倉庫 ${ks.items.length}/${cap}（${ks.pages} 頁）</b>
+          <button class="ro-btn" id="lo-kafra-expand">+ 擴充一頁（${cost.toLocaleString()} 點）</button></div>
+          ${ks.items.length?ks.items.map(it=>cell(it,"withdraw")).join(""):`<p style="opacity:.7">倉庫是空的。點左邊背包裝備存進來。</p>`}
+        </div>
+      </div>
+      <div style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #c9d9ee">
+        <span style="font-size:.9em;opacity:.75">點背包的裝備存入倉庫，點倉庫的裝備拿回背包。</span>
+        <button class="ro-btn" id="lo-kafra-close">關閉</button></div></div>`;
+    overlay.querySelector("#lo-kafra-close").onclick=()=>{overlay.remove();onBack?.()};
+    overlay.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;render()});
+    const search=overlay.querySelector("#lo-kafra-search");
+    search.oninput=()=>{query=search.value;const pos=search.selectionStart;render();const n=overlay.querySelector("#lo-kafra-search");n.focus();n.setSelectionRange(pos,pos)};
+    overlay.querySelectorAll("[data-deposit]").forEach(b=>b.onclick=()=>{
+      const st2=Pt(),k2=kafraStorageOf(st2);
+      if(k2.items.length>=k2.pages*100){alert("倉庫已滿，請先擴充。");return}
+      const idx=st2.inventory.findIndex(it=>it.uid===b.dataset.deposit);
+      if(idx<0||!canStore(st2.inventory[idx],equippedUids()))return;
+      k2.items.push(st2.inventory.splice(idx,1)[0]);Yo(st2);render()});
+    overlay.querySelectorAll("[data-withdraw]").forEach(b=>b.onclick=()=>{
+      const st2=Pt(),k2=kafraStorageOf(st2);
+      const idx=k2.items.findIndex(it=>it.uid===b.dataset.withdraw);
+      if(idx<0)return;
+      st2.inventory.push(k2.items.splice(idx,1)[0]);Yo(st2);render()});
+    overlay.querySelector("#lo-kafra-deposit-all").onclick=()=>{
+      const st2=Pt(),k2=kafraStorageOf(st2),eq2=equippedUids();
+      const room=k2.pages*100-k2.items.length;
+      if(room<=0){alert("倉庫已滿，請先擴充。");return}
+      const move=st2.inventory.filter(it=>canStore(it,eq2)).slice(0,room);
+      const uids=new Set(move.map(it=>it.uid));
+      st2.inventory=st2.inventory.filter(it=>!uids.has(it.uid));
+      k2.items.push(...move);Yo(st2);render()};
+    overlay.querySelector("#lo-kafra-expand").onclick=()=>{
+      const st2=Pt(),k2=kafraStorageOf(st2);
+      const c=KAFRA_EXPAND_COSTS[Math.min(k2.pages-1,KAFRA_EXPAND_COSTS.length-1)];
+      if((st2.kafra??0)<c){alert(`卡普拉點數不足，需要 ${c.toLocaleString()} 點。`);return}
+      if(!confirm(`花 ${c.toLocaleString()} 卡普拉點數擴充倉庫一頁（+100 格）？`))return;
+      st2.kafra-=c;k2.pages++;Yo(st2);render()};
   };
   render();
 }
@@ -10015,6 +10166,7 @@ function southGateServices(characterId, onBack, specialDungeonParts, postman) {
     { id:"librarian", sheet:"npc_librarian", name:d("Bibliotecario"), action:d("Hablar con el bibliotecario"), open:() => i3() },
     { id:"cardsynth", sheet:"npc_jester", name:S("Sintetizador de cartas","Card Synthesizer","卡片合成師","Sintetizador de cartas","カード合成師"), action:S("Fusionar cartas","Synthesize cards","合成卡片","Fundir cartas","カードを合成"), open:() => openCardSynth(characterId, refresh) },
     { id:"lomailbox", sheet:"npc_postman", name:"郵件箱", action:"查看郵件", alert:() => loMailUnread() > 0, open:() => openMailbox(characterId, refresh) },
+    { id:"kafrastaff", sheet:"npc_kafra", name:S("Empleada Kafra","Kafra Staff","卡普拉職員","Empregada Kafra","カプラ職員"), action:S("Usar el almacén","Use storage","使用倉庫","Usar o armazém","倉庫を使う"), open:() => openKafra(characterId, refresh) },
     { id:"cardrecycle", sheet:"npc_vending", name:S("Reciclador de cartas","Card Recycler","卡片回收師","Reciclador de cartas","カード回収師"), action:S("Reciclar y sacar cartas","Recycle & draw cards","回收與抽卡","Reciclar e sortear","回収とガチャ"), open:() => openCardRecycle(characterId, refresh) },    ...(postman ? [postman] : []),
     { id:"festival", sheet:"npc_lantern_girl", name:d("Anfitriona del Festival"), action:d("Hablar con la anfitriona"),
       open:({ solo }) => x9(localFestivalControls, () => solo(d("Anfitriona del Festival"), guard => launchSouthGateStage(characterId, onBack, guard, "louyang", d("Anfitriona del Festival")))) },
@@ -10703,7 +10855,7 @@ function RV(a){if(gi("npc-dialog"))return a.stopImmediatePropagation(),ve("npc-d
       }
     }
   }
-  Gt.hide(),Ws();const i=ce=new mU(n,Oc(e),o,e.name,Es);ce.setPet(Zn(e)&&oo(Zn(e)));const r=ce.world3d.whenReady();r.then(()=>{if(ce===i){ve("loading");mountTownExtensions(Hf,a)}}),e.dev||r.then(()=>ce===i&&i.goOnline(e.name,Yf(e),WA(e))),e.dev||(Dv=window.setInterval(()=>{if(ce!==i||XB()<CV)return;Ws(),WB(),Yc(),playEntryMusic(),Gt.welcome(),qe(d("Ausente"),`<p>${d("Has estado 5 minutos sin moverte y has salido del juego. Pulsa Jugar para volver; si el servidor está lleno, entrarás por la cola.")}</p>`,[{label:d("Aceptar"),primary:!0}]);const l=document.getElementById("npc-dialog");l.classList.add("over-splash"),od().then(()=>l.classList.remove("over-splash"))},TV)),Fv=!1,ce.ipLimitHook=l=>{if(ce!==i)return;Ws(),Yc(),playEntryMusic(),Gt.welcome();const c=l.startsWith("wait:");(l==="max"||c)&&qe(d("Otra cuenta de tu red"),c?`<p>${d("Otra cuenta de tu misma red (la misma conexión a internet) ha entrado hace poco. Para evitar granjas de cuentas, entre una cuenta y la siguiente tienen que pasar {m} minutos.",{m:10})}</p>`:`<p>${d("Desde tu misma red (la misma conexión a internet) ya hay {n} cuentas jugando, el máximo a la vez.",{n:3})}</p><p><b>${d("Entrarás solo cuando una de ellas lleve {m} minutos fuera del juego.",{m:5})}</b></p>`,[{label:d("Aceptar"),primary:!0}]),Ov(jc)},ce.partyHooks={describe:l=>GV(a,l),start:l=>UV(a,l),blocked:l=>L3(a,l),view:l=>KV(a,l)},pc=a,document.body.classList.add("in-lobby"),ce.addNpc("vendor","npc_vendor",d("Vendedor de minerales"),d("Hablar con el vendedor"),475,584,3,()=>KU(()=>{},a)),ce.addNpc("armory","npc_weapons",d(YA),d("Hablar con el armero"),362,720,3,()=>VU(a)),ce.addNpc("smith","npc_smith",d("Herrero Hollgrehenn"),d("Hablar con el herrero"),652,408,3,()=>WU(a,()=>void tc(a))),ce.addNpc("jeweler","npc_jeweler",d(XU),d("Hablar con el joyero"),560,496,3,()=>QU(a,()=>void tc(a))),ce.addNpc("captain","npc_knight",d("Capitán de expediciones"),d("Hablar con el capitán"),141,378,0,()=>OV(a)),ce.setNpcAlert("captain",$G(e)),ce.addNpc("chronicle","npc_minister",d("Cronista de hazañas"),d("Hablar con el cronista"),-153,384,6,()=>RG(()=>ce==null?void 0:ce.setNpcAlert("chronicle",!1))),ce.setNpcAlert("chronicle",AI().length>0),ce.addNpc("petkeeper","npc_petkeeper",d("Cuidadora de pets"),d("Hablar con la cuidadora"),-250,352,6,()=>f9(()=>void tc(a))),ce.addNpc("festival","npc_lantern_girl",d("Anfitriona del Festival"),d("Hablar con la anfitriona"),377,135,0,()=>x9(e.dev?null:isStandaloneGame()?localFestivalControls:{info:cT,roll:(l,c)=>$B(l,a,c),craft:EB,lit:dT,light:uT},()=>FV(a))),ce.addNpc(XMAS_NPC.id,XMAS_NPC.sprite,d(XMAS_NPC.name),d(XMAS_NPC.talk),XMAS_NPC.x,XMAS_NPC.y,XMAS_NPC.dir,()=>xmasPanel(a)),e.dev||(ce.addNpc("presets","npc_kafra",d("Kafra de presets"),d("Hablar con la Kafra"),-362,720,5,()=>talkToPresetKafra(a)),ce.setNpcAlert("presets",!presetKafraSeen)),ce.addNpc("stylist","npc_stylist",d("Estilista"),d("Hablar con el estilista"),-475,584,5,()=>b9(a,()=>void tc(a))),ce.addNpc("librarian","npc_librarian",d("Bibliotecario"),d("Hablar con el bibliotecario"),-211,910,0,()=>i3()),ce.addNpc("cardsynth","npc_jester",S("Sintetizador de cartas","Card Synthesizer","卡片合成師","Sintetizador de cartas","カード合成師"),S("Fusionar cartas","Synthesize cards","合成卡片","Fundir cartas","カードを合成"),-652,720,7,()=>openCardSynth(a,()=>void tc(a)));ce.addNpc("cardrecycle","npc_vending",S("Reciclador de cartas","Card Recycler","卡片回收師","Reciclador de cartas","カード回収師"),S("Reciclar y sacar cartas","Recycle & draw cards","回收與抽卡","Reciclar e sortear","回収とガチャ"),652,720,1,()=>openCardRecycle(a,()=>void tc(a)));ce.addNpc("rebirth","npc_bishop",S("Maestra del renacimiento","Rebirth Master","轉生師","Mestra do renascimento","転生師"),S("Renacer","Rebirth","轉生","Renascimento","転生する"),0,910,3,()=>openRebirth(a,()=>void tc(a)));ce.addNpc("lomailbox","npc_postman","郵件箱","查看郵件",211,910,3,()=>openMailbox(a,()=>void tc(a)));ce.setNpcAlert("lomailbox",loMailUnread()>0);ce.addNpc("tower","npc_tower",d("Guardián de la Torre"),d("Hablar con el guardián"),-652,408,7,()=>m9(a,(l,c)=>{const u=st(a);u&&(Ws(),Zi(u,void 0,{...An},"endless",null,1,null,l??null,c??null))}));{const l=ce;Ta(eV,aV,sV).then(c=>{ce===l&&l.addAvatarNpc("event",_e(tV),c,specialDungeonNpcName(),d("Hablar con {name}",{name:specialDungeonNpcName()}),259,257,0,()=>zV(a))}).catch(()=>{})}document.getElementById("lobby-char").onclick=()=>A3(a),Ah(a)&&j3(e,null),document.getElementById("lobby-switch").onclick=()=>{Ws(),jc()};
+  Gt.hide(),Ws();const i=ce=new mU(n,Oc(e),o,e.name,Es);ce.setPet(Zn(e)&&oo(Zn(e)));const r=ce.world3d.whenReady();r.then(()=>{if(ce===i){ve("loading");mountTownExtensions(Hf,a)}}),e.dev||r.then(()=>ce===i&&i.goOnline(e.name,Yf(e),WA(e))),e.dev||(Dv=window.setInterval(()=>{if(ce!==i||XB()<CV)return;Ws(),WB(),Yc(),playEntryMusic(),Gt.welcome(),qe(d("Ausente"),`<p>${d("Has estado 5 minutos sin moverte y has salido del juego. Pulsa Jugar para volver; si el servidor está lleno, entrarás por la cola.")}</p>`,[{label:d("Aceptar"),primary:!0}]);const l=document.getElementById("npc-dialog");l.classList.add("over-splash"),od().then(()=>l.classList.remove("over-splash"))},TV)),Fv=!1,ce.ipLimitHook=l=>{if(ce!==i)return;Ws(),Yc(),playEntryMusic(),Gt.welcome();const c=l.startsWith("wait:");(l==="max"||c)&&qe(d("Otra cuenta de tu red"),c?`<p>${d("Otra cuenta de tu misma red (la misma conexión a internet) ha entrado hace poco. Para evitar granjas de cuentas, entre una cuenta y la siguiente tienen que pasar {m} minutos.",{m:10})}</p>`:`<p>${d("Desde tu misma red (la misma conexión a internet) ya hay {n} cuentas jugando, el máximo a la vez.",{n:3})}</p><p><b>${d("Entrarás solo cuando una de ellas lleve {m} minutos fuera del juego.",{m:5})}</b></p>`,[{label:d("Aceptar"),primary:!0}]),Ov(jc)},ce.partyHooks={describe:l=>GV(a,l),start:l=>UV(a,l),blocked:l=>L3(a,l),view:l=>KV(a,l)},pc=a,document.body.classList.add("in-lobby"),ce.addNpc("vendor","npc_vendor",d("Vendedor de minerales"),d("Hablar con el vendedor"),475,584,3,()=>KU(()=>{},a)),ce.addNpc("armory","npc_weapons",d(YA),d("Hablar con el armero"),362,720,3,()=>VU(a)),ce.addNpc("smith","npc_smith",d("Herrero Hollgrehenn"),d("Hablar con el herrero"),652,408,3,()=>WU(a,()=>void tc(a))),ce.addNpc("jeweler","npc_jeweler",d(XU),d("Hablar con el joyero"),560,496,3,()=>QU(a,()=>void tc(a))),ce.addNpc("captain","npc_knight",d("Capitán de expediciones"),d("Hablar con el capitán"),141,378,0,()=>OV(a)),ce.setNpcAlert("captain",$G(e)),ce.addNpc("chronicle","npc_minister",d("Cronista de hazañas"),d("Hablar con el cronista"),-153,384,6,()=>RG(()=>ce==null?void 0:ce.setNpcAlert("chronicle",!1))),ce.setNpcAlert("chronicle",AI().length>0),ce.addNpc("petkeeper","npc_petkeeper",d("Cuidadora de pets"),d("Hablar con la cuidadora"),-250,352,6,()=>f9(()=>void tc(a))),ce.addNpc("festival","npc_lantern_girl",d("Anfitriona del Festival"),d("Hablar con la anfitriona"),377,135,0,()=>x9(e.dev?null:isStandaloneGame()?localFestivalControls:{info:cT,roll:(l,c)=>$B(l,a,c),craft:EB,lit:dT,light:uT},()=>FV(a))),ce.addNpc(XMAS_NPC.id,XMAS_NPC.sprite,d(XMAS_NPC.name),d(XMAS_NPC.talk),XMAS_NPC.x,XMAS_NPC.y,XMAS_NPC.dir,()=>xmasPanel(a)),e.dev||(ce.addNpc("presets","npc_kafra",d("Kafra de presets"),d("Hablar con la Kafra"),-362,720,5,()=>talkToPresetKafra(a)),ce.setNpcAlert("presets",!presetKafraSeen)),ce.addNpc("stylist","npc_stylist",d("Estilista"),d("Hablar con el estilista"),-475,584,5,()=>b9(a,()=>void tc(a))),ce.addNpc("librarian","npc_librarian",d("Bibliotecario"),d("Hablar con el bibliotecario"),-211,910,0,()=>i3()),ce.addNpc("cardsynth","npc_jester",S("Sintetizador de cartas","Card Synthesizer","卡片合成師","Sintetizador de cartas","カード合成師"),S("Fusionar cartas","Synthesize cards","合成卡片","Fundir cartas","カードを合成"),-652,720,7,()=>openCardSynth(a,()=>void tc(a)));ce.addNpc("cardrecycle","npc_vending",S("Reciclador de cartas","Card Recycler","卡片回收師","Reciclador de cartas","カード回収師"),S("Reciclar y sacar cartas","Recycle & draw cards","回收與抽卡","Reciclar e sortear","回収とガチャ"),652,720,1,()=>openCardRecycle(a,()=>void tc(a)));ce.addNpc("rebirth","npc_bishop",S("Maestra del renacimiento","Rebirth Master","轉生師","Mestra do renascimento","転生師"),S("Renacer","Rebirth","轉生","Renascimento","転生する"),0,910,3,()=>openRebirth(a,()=>void tc(a)));ce.addNpc("talentmaster","npc_lady",S("Maestra de talentos","Talent Master","百頁宗師","Mestra de talentos","才能師"),S("Cambiar especialización","Change specialization","更換專精","Trocar especialização","専門化を変更"),422,910,3,()=>openTalentMaster(a,()=>void tc(a)));ce.addNpc("lomailbox","npc_postman","郵件箱","查看郵件",211,910,3,()=>openMailbox(a,()=>void tc(a)));ce.setNpcAlert("lomailbox",loMailUnread()>0);ce.addNpc("kafrastaff","npc_kafra",S("Empleada Kafra","Kafra Staff","卡普拉職員","Empregada Kafra","カプラ職員"),S("Usar el almacén","Use storage","使用倉庫","Usar o armazém","倉庫を使う"),475,720,3,()=>openKafra(a,()=>void tc(a)));ce.addNpc("tower","npc_tower",d("Guardián de la Torre"),d("Hablar con el guardián"),-652,408,7,()=>m9(a,(l,c)=>{const u=st(a);u&&(Ws(),Zi(u,void 0,{...An},"endless",null,1,null,l??null,c??null))}));{const l=ce;Ta(eV,aV,sV).then(c=>{ce===l&&l.addAvatarNpc("event",_e(tV),c,specialDungeonNpcName(),d("Hablar con {name}",{name:specialDungeonNpcName()}),259,257,0,()=>zV(a))}).catch(()=>{})}document.getElementById("lobby-char").onclick=()=>A3(a),Ah(a)&&j3(e,null),document.getElementById("lobby-switch").onclick=()=>{Ws(),jc()};
   if (isStandaloneGame()) ce.addNpc("skilltest", "npc_librarian", "技能測試場", "與技能測試場交談", 320, 440, 3, () => offerPractice(a));
   const townEntry = document.getElementById("lobby-town");
   townEntry.hidden = !isStandaloneGame();
