@@ -10050,42 +10050,86 @@ function openMountManager(characterId,onBack){
   };
   render();
 }
+// --- Riding composite -------------------------------------------------------
+// Three layers so the rider really sits ON the mount instead of two sprites
+// pasted together:
+//   1. mount back layer (full sprite + saddle) behind the rider
+//   2. rider, lifted to the seat, in sit pose while idle
+//   3. mount front layer (lower body only, masked) in FRONT of the rider,
+//      occluding hips/legs so the torso emerges from behind the mount's back
+// Per-mount seat tuning: target box, seat lift, front-layer start fraction.
+const LO_MOUNT_SEAT={
+  poring:{w:74,h:70,lift:32,front:.42},
+  lunatic:{w:80,h:66,lift:32,front:.40},
+  poporing:{w:74,h:70,lift:32,front:.42},
+  pecopeco:{w:70,h:100,lift:52,front:.45},
+  wolf:{w:104,h:84,lift:40,front:.46},
+  lion:{w:104,h:84,lift:40,front:.46},
+  savage:{w:84,h:70,lift:30,front:.40},
+  deviruchi:{w:76,h:110,lift:54,front:.52},
+  baphomet_jr:{w:86,h:110,lift:56,front:.50},
+  dancing_dragon:{w:106,h:80,lift:46,front:.50}
+};
+function loMountSeat(mount){return LO_MOUNT_SEAT[mount.id]??{w:88,h:76,lift:36,front:.44}}
 function loMountScale(mount){
-  // Keep mounts clearly smaller than the rider: at most ~78 world units
-  // wide and ~58 tall (the old 104x76 covered the whole character).
+  const seat=loMountSeat(mount);
   try{
     const f=re.sheetInfo(mount.sprite)?.action("idle")?.dirs?.[0]?.[0]?.frame;
-    if(f?.width>0&&f?.height>0)return Math.max(.5,Math.min(3.6,78/f.width,58/f.height));
+    if(f?.width>0&&f?.height>0)return Math.max(.5,Math.min(5,seat.w/f.width,seat.h/f.height));
   }catch{}
   return .9;
 }
-function loMountLift(player,on,bob=0){
-  // Sit the rider on the mount's back: lift the player sprite while mounted,
-  // restore its original offset on dismount. Bob is shared with the mount
-  // view so rider and mount bounce together while moving.
+function loMountDims(mount){
+  const sc=loMountScale(mount);let w=80,h=64;
+  try{const f=re.sheetInfo(mount.sprite)?.action("idle")?.dirs?.[0]?.[0]?.frame;if(f){w=f.width*sc;h=f.height*sc}}catch{}
+  return {sc,w,h};
+}
+function loMountLift(player,on,bob=0,mount=null,sit=false){
   try{
     const spr=player?.sprite;if(!spr)return;
     if(spr._loMountBaseY===undefined)spr._loMountBaseY=spr.y||0;
-    spr.y=spr._loMountBaseY+(on?-22+bob:0);
+    const lift=mount?loMountSeat(mount).lift:30;
+    spr.y=spr._loMountBaseY+(on?-lift+bob:0);
+    spr.rotation=on?bob*.006:0;
+    if(sit&&player._loMountSit===undefined)player._loMountSit=!!player.sitting;
+    if(on&&sit)player.sitting=true;
+    if(!on&&player._loMountSit!==undefined){player.sitting=player._loMountSit;player._loMountSit=undefined}
   }catch{}
 }
 function loMountMakeView(mount){
   if(!re.sheetInfo(mount.sprite))return null;
+  const seat=loMountSeat(mount),{sc,w,h}=loMountDims(mount);
   const view=new be;
-  const shadow=rw(new no().ellipse(0,4,26,8).fill({color:0,alpha:.28}),"shadow",0,.35);
+  const shadow=rw(new no().ellipse(0,4,Math.max(24,w*.42),8).fill({color:0,alpha:.28}),"shadow",0,.35);
   const spr=new cs(re.sheet(mount.sprite),"idle");
-  spr.scale.set(loMountScale(mount));spr.y=-4;
-  view.addChild(shadow,spr);
-  return {view,spr};
+  spr.scale.set(sc);spr.y=0;
+  // saddle blanket + saddle at the seat point, under the rider
+  const seatY=-h+seat.lift+6;
+  const saddle=new no()
+    .ellipse(0,seatY+3,Math.min(30,w*.34),9).fill({color:0x8a4b2a,alpha:.95})
+    .ellipse(0,seatY,Math.min(22,w*.26),7).fill({color:0x6e3a1f,alpha:.98})
+    .ellipse(0,seatY-2,Math.min(15,w*.18),5).fill({color:0xa86436,alpha:.98});
+  view.addChild(shadow,spr,saddle);
+  // front layer: same sprite, masked to its lower body, drawn over rider legs
+  const frontView=new be;
+  const frontSpr=new cs(re.sheet(mount.sprite),"idle");
+  frontSpr.scale.set(sc);frontSpr.y=0;
+  const frontTop=-h*(1-seat.front);
+  const mask=new no().rect(-w,frontTop,w*2,h*(1-seat.front)+12).fill(0xffffff);
+  frontView.addChild(frontSpr,mask);
+  frontSpr.mask=mask;
+  return {view,spr,frontView,frontSpr};
+}
+function loMountSync(made,px,py,bob){
+  made.view.position.set(px,py+bob);
+  made.view.zIndex=py-1;
+  if(made.frontView){made.frontView.position.set(px,py+bob);made.frontView.zIndex=py+1}
 }
 function loMountTownDecor(town){
-  // Draw the real mount sprite in the town entity layer, under the player,
-  // exactly like NPCs and pets. (Previously this painted a coloured ellipse
-  // plus an emoji and the mount name on a DOM canvas over the town.)
   try{
     let raf=0,alive=true,last=performance.now(),lastCheck=0,mount=null;
-    let view=null,spr=null,curId=null,moving=false,lastX=null,lastY=null;
-    const drop=()=>{loMountLift(town.player,false);if(view){try{town.entityLayer.removeChild(view);view.destroy({children:!0})}catch{}}view=null;spr=null;curId=null;moving=false};
+    let made=null,curId=null,moving=false,lastX=null,lastY=null;
+    const drop=()=>{loMountLift(town.player,false);if(made){for(const v of [made.view,made.frontView]){try{town.entityLayer.removeChild(v);v.destroy({children:!0})}catch{}}}made=null;curId=null;moving=false};
     const tick=(now)=>{
       if(!alive)return;raf=requestAnimationFrame(tick);
       const dt=Math.min(100,Math.max(0,now-last));last=now;
@@ -10094,20 +10138,19 @@ function loMountTownDecor(town){
       const wantId=mount?mount.id:null;
       if(wantId!==curId){
         drop();
-        if(mount){const made=loMountMakeView(mount);if(made){view=made.view;spr=made.spr;curId=mount.id;town.entityLayer.addChild(view)}}
+        if(mount){made=loMountMakeView(mount);if(made){curId=mount.id;town.entityLayer.addChild(made.view);town.entityLayer.addChild(made.frontView)}}
       }
-      if(!view||!spr)return;
+      if(!made)return;
       const px=town.player.x,py=town.player.y;
       const dx=lastX===null?0:px-lastX,dy=lastY===null?0:py-lastY;
       lastX=px;lastY=py;
       const isMoving=Math.hypot(dx,dy)>.4;
-      if(isMoving!==moving){moving=isMoving;try{spr.play(moving?"walk":"idle")}catch{}}
-      try{spr.dir=nr(town.player.facingX||dx||0,town.player.facingY||dy||1)}catch{}
-      try{spr.update(dt)}catch{}
-      const bob=moving?Math.sin(now/90)*2:0;
-      loMountLift(town.player,true,bob);
-      view.position.set(px,py+2+bob);
-      view.zIndex=py-1;
+      if(isMoving!==moving){moving=isMoving;for(const sp of [made.spr,made.frontSpr])try{sp.play(moving?"walk":"idle")}catch{}}
+      const dir=nr(town.player.facingX||dx||0,town.player.facingY||dy||1);
+      for(const sp of [made.spr,made.frontSpr]){try{sp.dir=dir}catch{}try{sp.update(dt)}catch{}}
+      const bob=moving?Math.sin(now/85)*2.4:Math.sin(now/600)*.7;
+      loMountLift(town.player,true,bob,mount,true);
+      loMountSync(made,px,py,bob);
     };
     raf=requestAnimationFrame(tick);
     town.cleanup.push(()=>{alive=false;cancelAnimationFrame(raf);drop()});
@@ -10121,35 +10164,33 @@ function loMountTick(game,dt){
       game._loMountCd=2;
       const mount=loActiveMount();game._loMount=mount;
       if(mount)try{game.addBuff("speed",mount.speed,3,"lo_mount")}catch{}
-      if((!mount||game._loMountId!==mount.id)&&game._loMountView){
-        try{game.entityLayer.removeChild(game._loMountView);game._loMountView.destroy({children:!0})}catch{}
-        game._loMountView=null;game._loMountSprite=null;game._loMountId=null;game._loMountMoving=false;loMountLift(game.player,false);
+      if((!mount||game._loMountId!==mount.id)&&game._loMountMade){
+        for(const v of [game._loMountMade.view,game._loMountMade.frontView]){try{game.entityLayer.removeChild(v);v.destroy({children:!0})}catch{}}
+        game._loMountMade=null;game._loMountId=null;game._loMountMoving=false;loMountLift(game.player,false);
       }
-      if(mount&&!game._loMountView&&!game._loMountFailed){
+      if(mount&&!game._loMountMade&&!game._loMountFailed){
         try{
           const made=loMountMakeView(mount);
-          if(made){game.entityLayer.addChild(made.view);game._loMountView=made.view;game._loMountSprite=made.spr;game._loMountId=mount.id}
+          if(made){game.entityLayer.addChild(made.view);game.entityLayer.addChild(made.frontView);game._loMountMade=made;game._loMountId=mount.id}
         }catch{game._loMountFailed=true}
       }
     }
-    const view=game._loMountView,spr=game._loMountSprite;
-    if(view&&game._loMount){
+    const made=game._loMountMade;
+    if(made&&game._loMount){
       const px=game.player.x,py=game.player.y;
       const dx=game._loMountLastX===undefined?0:px-game._loMountLastX;
       const dy=game._loMountLastY===undefined?0:py-game._loMountLastY;
       game._loMountLastX=px;game._loMountLastY=py;
       const isMoving=Math.hypot(dx,dy)>.4;
-      if(spr&&isMoving!==game._loMountMoving){game._loMountMoving=isMoving;try{spr.play(isMoving?"walk":"idle")}catch{}}
-      try{spr.dir=nr(game.player.facingX||dx||0,game.player.facingY||dy||1)}catch{}
-      const bob=isMoving?Math.sin(game.time*10)*2:0;
-      loMountLift(game.player,true,bob);
-      view.position.set(px,py+2+bob);
-      view.zIndex=py-1;
-      try{spr?.update(dt*1000)}catch{}
+      if(isMoving!==game._loMountMoving){game._loMountMoving=isMoving;for(const sp of [made.spr,made.frontSpr])try{sp.play(isMoving?"walk":"idle")}catch{}}
+      const dir=nr(game.player.facingX||dx||0,game.player.facingY||dy||1);
+      for(const sp of [made.spr,made.frontSpr]){try{sp.dir=dir}catch{}try{sp.update(dt*1000)}catch{}}
+      const bob=isMoving?Math.sin(game.time*10)*2.4:0;
+      loMountLift(game.player,true,bob,game._loMount,false);
+      loMountSync(made,px,py,bob);
     }
   }catch{}
 }
-
 function openCardSynth(characterId,onBack){
   let overlay=document.getElementById("card-synth-overlay");
   if(!overlay){overlay=document.createElement("div");overlay.id="card-synth-overlay";
