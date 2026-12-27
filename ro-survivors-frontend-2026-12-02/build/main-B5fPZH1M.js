@@ -10100,97 +10100,61 @@ function loMountLift(player,on,bob=0,mount=null,sit=false){
     if(!on&&player._loMountSit!==undefined){player.sitting=player._loMountSit;player._loMountSit=undefined}
   }catch{}
 }
-// Hand-drawn riding mount: back layer (tail/wings/body/saddle) behind rider,
-// front layer (chest/head/legs + rider boots in stirrups) in front of rider
-// hips, so the rider sits astride instead of two sprites pasted together.
-function loMountDraw(mount,front){
-  const g=new no(),B=mount.body,L=mount.belly,D=mount.dark,k=mount.kind;
-  const E=(x,y,rx,ry,c,a=1)=>g.ellipse(x,y,rx,ry).fill({color:c,alpha:a});
-  const C=(x,y,r,c,a=1)=>g.circle(x,y,r).fill({color:c,alpha:a});
-  const R=(x,y,w,h,c,a=1)=>g.roundRect(x,y,w,h,Math.min(8,w/2,h/2)).fill({color:c,alpha:a});
-  const P=(pts,c,a=1)=>g.poly(pts).fill({color:c,alpha:a});
-  const LN=(x1,y1,x2,y2,w,c,a=1)=>g.moveTo(x1,y1).lineTo(x2,y2).stroke({width:w,color:c,alpha:a,cap:"round"});
-  if(!front){
-    // tail / wings behind body
-    if(k==="wolf"||k==="tiger"||k==="unicorn")LN(38,-34,58,-58,13,D),LN(38,-34,58,-58,8,B);
-    if(k==="griffin"||k==="dragon"||k==="demon"){P([-30,-52,-72,-86,-58,-34,-70,-22,-34,-26],D,.95);P([30,-52,72,-86,58,-34,70,-22,34,-26],D,.95);P([-34,-50,-60,-74,-50,-36],L,.8);P([34,-50,60,-74,50,-36],L,.8)}
-    if(k==="rabbit"){E(-30,-66,9,26,B);E(30,-66,9,26,B);E(-30,-66,4,18,0xffb8cc);E(30,-66,4,18,0xffb8cc)}
-    if(k==="alpaca"||k==="ostrich"||k==="bird")LN(0,-52,0,-78,17,B);
-    if(k==="dragon")P([-16,-70,-30,-96,-4,-78],D),P([16,-70,30,-96,4,-78],D);
-    if(k==="goat"||k==="demon"){LN(-20,-64,-38,-84,8,D);LN(20,-64,38,-84,8,D)}
-    if(k==="plant"){LN(0,-58,-24,-88,7,D);LN(0,-58,24,-88,7,D);E(-28,-90,14,8,L);E(28,-90,14,8,L)}
-    // body
-    const bw=k==="blob"?46:k==="mecha"||k==="moto"?40:44, bh=k==="blob"?38:34;
-    E(0,-30,bw,bh,B);E(0,-20,bw*.72,bh*.66,L,.9);
-    if(k==="tiger"){for(const x of[-30,-16,16,30])LN(x,-58,x+4,-34,5,D,.8)}
-    if(k==="dragon"){for(const x of[-24,0,24])P([x-8,-62,x,-76,x+8,-62],D)}
-    if(k==="mecha"){R(-38,-66,76,52,D);R(-32,-60,64,40,B);C(-18,-44,6,0xffe27a);C(18,-44,6,0xffe27a)}
-    if(k==="moto"){E(0,-26,42,22,B);R(-30,-52,60,18,D)}
-    // saddle blanket + saddle at seat (rider hips land here)
-    const sy=-30-bh+16;
-    E(0,sy+5,30,11,0x8a4b2a);E(0,sy+2,24,9,0xb03030);E(0,sy-2,17,7,0x6e3a1f);E(0,sy-4,12,5,0xa86436);
-    LN(-24,sy+6,-30,-14,4,0x6e3a1f);LN(24,sy+6,30,-14,4,0x6e3a1f); // girth straps
-  }else{
-    // legs (front pair) + feet
-    const legY=k==="bird"||k==="ostrich"?-16:-8;
-    if(k==="moto"){C(-34,-10,15,D);C(-34,-10,7,0xb8c4d4);C(34,-10,15,D);C(34,-10,7,0xb8c4d4)}
-    else if(k==="blob"||k==="frog"){E(-34,-6,15,9,D);E(34,-6,15,9,D);E(-34,-8,12,7,B);E(34,-8,12,7,B)}
-    else{for(const x of[-30,30]){R(x-8,legY-22,16,26,B);E(x,-4,11,6,D)}}
-    // chest in front of rider hips
-    E(0,-26,k==="blob"?40:36,28,B);E(0,-18,26,19,L,.95);
-    // head, front and centre below rider
-    const hy=k==="bird"||k==="ostrich"||k==="alpaca"?-72:-44;
-    if(k==="blob"){C(-15,-34,4,0x333340);C(15,-34,4,0x333340);g.arc(0,-28,9,.15*Math.PI,.85*Math.PI).stroke({width:3,color:0x333340,cap:"round"});C(-26,-26,6,0xff8fb0,.7);C(26,-26,6,0xff8fb0,.7)}
-    else if(k==="frog"){C(-20,-58,11,B);C(20,-58,11,B);C(-20,-58,5,0xffffff);C(20,-58,5,0xffffff);C(-20,-57,3,0x22222b);C(20,-57,3,0x22222b);g.arc(0,-40,18,.1*Math.PI,.9*Math.PI).stroke({width:3,color:D,cap:"round"})}
-    else if(k==="bird"||k==="ostrich"){E(0,hy,17,15,B);P([-9,hy+4,9,hy+4,0,hy+22],0xf59b23);C(-7,hy-4,3,0x22222b);C(7,hy-4,3,0x22222b);LN(0,hy-14,0,hy-24,5,0xe05252)}
-    else if(k==="alpaca"){E(0,hy,16,19,B);E(0,hy+8,11,9,L);C(-6,hy-4,3,0x22222b);C(6,hy-4,3,0x22222b);E(-16,hy-12,6,9,B);E(16,hy-12,6,9,B)}
-    else if(k==="mecha"){R(-22,-62,44,30,D);R(-17,-57,34,20,0x9fd8f0);LN(-17,-47,17,-47,3,D)}
-    else if(k==="moto"){LN(-14,-48,-26,-66,5,D);LN(14,-48,26,-66,5,D);C(0,-44,9,0xffe9a8);C(0,-44,5,0xffffff)}
-    else if(k==="plant"){E(0,-46,24,18,B);C(-9,-48,4,0x22222b);C(9,-48,4,0x22222b);g.arc(0,-42,9,.15*Math.PI,.85*Math.PI).stroke({width:3,color:D,cap:"round"})}
-    else{
-      E(0,hy,24,20,B);
-      // ears / horns
-      if(k==="wolf"||k==="tiger"||k==="rabbit"){P([-22,hy-12,-26,hy-34,-8,hy-18],D);P([22,hy-12,26,hy-34,8,hy-18],D)}
-      if(k==="griffin"){P([-8,hy+6,8,hy+6,0,hy+24],0xf59b23);C(-11,hy-6,4,0x22222b);C(11,hy-6,4,0x22222b);LN(-18,hy-14,-6,hy-18,4,D);LN(18,hy-14,6,hy-18,4,D)}
-      else if(k==="dragon"){P([-14,hy-14,-26,hy-34,-4,hy-18],D);P([14,hy-14,26,hy-34,4,hy-18],D);E(0,hy+10,15,10,L);C(-6,hy+9,3,D);C(6,hy+9,3,D);C(-11,hy-5,4,0x22222b);C(11,hy-5,4,0x22222b)}
-      else if(k==="unicorn"){P([-5,hy-16,5,hy-16,0,hy-42],0xf2c94c);E(0,hy+10,14,10,L);C(-11,hy-5,4,0x22222b);C(11,hy-5,4,0x22222b);LN(-20,hy-16,-28,hy+16,8,0xffb8e0);LN(20,hy-16,28,hy+16,8,0xb8d8ff)}
-      else if(k==="boar"){E(0,hy+8,15,11,0xf2a8b8);C(-6,hy+8,3,D);C(6,hy+8,3,D);P([-20,hy+14,-28,hy-2,-12,hy+8],0xffffff);P([20,hy+14,28,hy-2,12,hy+8],0xffffff);C(-12,hy-7,4,0x22222b);C(12,hy-7,4,0x22222b)}
-      else{ // wolf tiger demon goat rabbit
-        E(0,hy+10,14,10,L);C(0,hy+6,5,0x333340);
-        g.arc(0,hy+11,8,.15*Math.PI,.85*Math.PI).stroke({width:3,color:D,cap:"round"});
-        C(-12,hy-6,4,0x22222b);C(12,hy-6,4,0x22222b);
-        if(k==="demon"||k==="goat"){P([-16,hy-12,-30,hy-30,-6,hy-18],D);P([16,hy-12,30,hy-30,6,hy-18],D)}
-        if(k==="goat")E(0,hy+24,8,12,L);
-        if(k==="rabbit"){P([-5,hy+14,5,hy+14,4,hy+24],0xffffff);P([-4,hy+14,0,hy+14,0,hy+24],0xd8d8d8)}
-      }
-    }
-    // reins from saddle to head
-    LN(-16,-58,-14,hy+8,3,0x6e3a1f,.9);LN(16,-58,14,hy+8,3,0x6e3a1f,.9);
-    // rider boots in stirrups, astride both sides (feet off the ground)
-    for(const sx of[-1,1]){
-      LN(sx*26,-52,sx*40,-26,11,0x5a4632);          // thigh/shin astride
-      R(sx*40-8,-30,17,10,0x3a2c1e);                 // boot
-      LN(sx*30,-34,sx*40,-24,3,0x8a8a96);            // stirrup strap
-    }
-  }
-  return g;
-}
+// Real RO sprite riding mount: official monster sprite (pixel art, as in
+// the reference mount chart) composited in three layers - mount body +
+// saddle behind the rider, rider lifted into a sitting pose, mount lower
+// body masked in front of the rider hips so legs straddle the mount.
+const LO_MOUNT_SPRITE={
+  poring:{sprite:"poring",h:66,front:.42},
+  lunatic:{sprite:"spring_rabbit",h:84,front:.42},
+  poporing:{sprite:"poporing",h:66,front:.42},
+  roda_frog:{sprite:"roda_frog",h:76,front:.45},
+  savage:{sprite:"savage_babe",h:78,tint:0xe8b888,front:.38},
+  ostrich:{sprite:"condor",h:104,front:.5},
+  alpaca:{sprite:"leaf_cat",h:92,tint:0xf2e2c4,front:.45},
+  pecopeco:{sprite:"condor",h:104,tint:0xffe9a8,front:.45},
+  desert_wolf:{sprite:"baby_desert_wolf",h:76,tint:0xe8c898,front:.48},
+  wolf:{sprite:"wolf",h:88,front:.48},
+  tiger:{sprite:"eddga",h:98,front:.48},
+  unicorn:{sprite:"wolf",h:92,tint:0xf4ecff,front:.48},
+  deviruchi:{sprite:"deviruchi",h:104,front:.4},
+  baphomet_jr:{sprite:"baphomet_jr",h:104,front:.4},
+  lion:{sprite:"garm_baby",h:100,tint:0xf0c060,front:.48},
+  dancing_dragon:{sprite:"dancing_dragon",h:100,front:.45},
+  mecha:{sprite:"steam_goblin",h:116,tint:0xb8c8d8,front:.4},
+  plant:{sprite:"mandragora",h:88,front:.45},
+  moto:{sprite:"steam_goblin",h:104,tint:0xe07070,front:.4}
+};
 function loMountMakeView(mount){
+  const cfg=LO_MOUNT_SPRITE[mount.id]??{sprite:"poring",h:70,front:.45};
+  let sheet;try{sheet=re.sheet(cfg.sprite)}catch{return null}
+  try{re.loadSheets([cfg.sprite])}catch{}
+  if(!sheet)return null;
+  const probe=new cs(sheet,"idle");
+  const natH=probe.height||cfg.h,natW=probe.width||cfg.h;
+  let sc=cfg.h/Math.max(1,natH),w=natW*sc,h=cfg.h;
   const view=new be,frontView=new be;
-  const shadow=rw(new no().ellipse(0,4,46,9).fill({color:0,alpha:.28}),"shadow",0,.35);
-  const back=loMountDraw(mount,false),front=loMountDraw(mount,true);
-  view.addChild(shadow,back);frontView.addChild(front);
-  let moving=false,phase=0,flip=1;
+  const shadow=rw(new no().ellipse(0,4,Math.max(26,w*.44),9).fill({color:0,alpha:.3}),"shadow",0,.35);
+  const spr=new cs(sheet,"idle");spr.scale.set(sc);if(cfg.tint)spr.tint=cfg.tint;
+  const seatY=-h*.52;
+  const saddle=new no()
+    .ellipse(0,seatY+4,Math.min(32,w*.36),10).fill({color:0x7a3b2a,alpha:.96})
+    .ellipse(0,seatY+1,Math.min(24,w*.28),8).fill({color:0xb03030,alpha:.98})
+    .ellipse(0,seatY-3,Math.min(16,w*.19),6).fill({color:0x6e3a1f,alpha:.98})
+    .ellipse(0,seatY-5,Math.min(11,w*.13),4).fill({color:0xa86436,alpha:.98});
+  view.addChild(shadow,spr,saddle);
+  const frontSpr=new cs(sheet,"idle");frontSpr.scale.set(sc);if(cfg.tint)frontSpr.tint=cfg.tint;
+  const frontTop=-h*cfg.front;
+  const mask=new no().rect(-w,frontTop,w*2,h*cfg.front+14).fill(0xffffff);
+  frontView.addChild(frontSpr,mask);frontSpr.mask=mask;
+  let moving=false,builtH=natH;
   const anim=(dt,dirx)=>{
-    phase+=dt*(moving?.02:.004);
-    if(dirx)flip=dirx<0?-1:1;
-    const sq=moving?1+Math.sin(phase)*.04:1+Math.sin(phase)*.015;
-    view.scale.set(flip,sq);frontView.scale.set(flip,sq);
-    front.y=moving?Math.abs(Math.sin(phase))*3:0;
-    back.y=moving?-Math.abs(Math.cos(phase))*2:0;
+    const nowH=spr.height/Math.max(.001,sc);
+    if(Math.abs(nowH-builtH)>2&&nowH>4){builtH=nowH;const nsc=cfg.h/nowH;sc=nsc;spr.scale.set(sc);frontSpr.scale.set(sc)}
+    const dir=nr(dirx<0?-1:dirx>0?1:0,dirx?0.35:1);
+    for(const sp of [spr,frontSpr]){try{sp.dir=dir;sp.update(dt)}catch{}}
   };
-  const spr={play(m){moving=m==="walk"},update(){},set dir(v){}};
-  return{view,spr,frontView,frontSpr:spr,anim,setMoving(m){moving=m}};
+  return{view,spr,frontView,frontSpr,anim,setMoving(m){moving=m;for(const sp of [spr,frontSpr])try{sp.play(m?"walk":"idle")}catch{}}};
 }
 function loMountSync(made,px,py,bob){
   made.view.position.set(px,py+bob);
